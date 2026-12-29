@@ -1,0 +1,21 @@
+import { Section } from "@/components/ui/Card";
+import { contactEmail } from "@/config/site";
+
+export const metadata = { title: "Terms" };
+
+export default function Terms() {
+  return (
+    <main>
+      <Section className="!max-w-2xl !py-12">
+        <span className="stamp">the fine print</span>
+        <h1 className="mb-6 mt-5 text-5xl sm:text-6xl">Terms</h1>
+        <div className="space-y-4 leading-relaxed text-muted">
+          <p>Unwrap, by GiftNest, makes free digital greeting links. Nothing physical is delivered.</p>
+          <p>Don&apos;t use it to send abusive, hateful, misleading or unlawful messages. We may remove any gift that does.</p>
+          <p>The service is offered as it is, and we can&apos;t promise it will always be available.</p>
+          <p>Report a gift or ask a question at <a className="font-semibold text-accent underline decoration-dashed underline-offset-4" href={`mailto:${contactEmail}`}>{contactEmail}</a>.</p>
+        </div>
+      </Section>
+    </main>
+  );
+}
