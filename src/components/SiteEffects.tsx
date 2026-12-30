@@ -1,6 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+import { useSequence } from "@/lib/sequence";
 
 const GiftCursor = dynamic(() => import("./GiftCursor"), { ssr: false });
 const SparkleTrail = dynamic(() => import("./SparkleTrail"), { ssr: false });
@@ -10,9 +11,12 @@ const GooeyTransition = dynamic(() => import("./motion/GooeyTransition"), { ssr:
 const ScrollFX = dynamic(() => import("./motion/ScrollFX"), { ssr: false });
 
 export default function SiteEffects() {
+  const sequence = useSequence();
+  const sequenceActive = Boolean(sequence?.active);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    if (sequenceActive) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let seen = false;
     try {
@@ -35,7 +39,22 @@ export default function SiteEffects() {
       window.clearTimeout(timer);
       window.removeEventListener("giftnest:preloader-done", start);
     };
-  }, []);
+  }, [sequenceActive]);
+
+  if (sequenceActive && sequence) {
+    if (!sequence.isAtLeast("ready")) return null;
+    const paused = sequence.stage === "open" || sequence.stage === "reveal";
+    return (
+      <>
+        <GooeyTransition />
+        <GiftCursor paused={paused} />
+        <SparkleTrail paused={paused} />
+        <AmbientParticles paused={paused} />
+        <EasterEggs />
+        <ScrollFX />
+      </>
+    );
+  }
 
   if (!ready) return null;
 

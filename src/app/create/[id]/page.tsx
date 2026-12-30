@@ -28,7 +28,7 @@ export default async function Create({
           </div>
           <p className="max-w-xs text-sm leading-relaxed text-muted">Names, a note and a plan. The preview on the left keeps up as you type.</p>
         </Reveal>
-        <Reveal delay={120}><Customise t={t} initialPlan={plan} /></Reveal>
+        <Reveal delay={120} sequenceDone><Customise t={t} initialPlan={plan} /></Reveal>
       </Section>
     </main>
   );

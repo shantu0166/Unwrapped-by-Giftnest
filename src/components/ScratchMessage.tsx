@@ -1,14 +1,17 @@
 "use client";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useSequence } from "@/lib/sequence";
 import Typewriter from "./motion/Typewriter";
 
 const W = 600;
 const H = 200;
 
 export default function ScratchMessage({ text, seed }: { text: string; seed: string }) {
+  const sequence = useSequence();
   const ref = useRef<HTMLCanvasElement>(null);
   const strokes = useRef(0);
   const [done, setDone] = useState(false);
+  const typewriterStarted = !sequence?.active || sequence.isAtLeast("extras");
 
   useEffect(() => {
     const cv = ref.current;
@@ -58,7 +61,14 @@ export default function ScratchMessage({ text, seed }: { text: string; seed: str
   return (
     <div className="mx-auto mt-4 w-full text-left">
       <div className="paper-inner relative min-h-[11.5rem] w-full overflow-hidden rounded-[1rem] px-4 py-4">
-        <Typewriter text={text} className="font-display text-base leading-relaxed" />
+        <Typewriter
+          text={text}
+          start={typewriterStarted}
+          onDone={() => {
+            if (sequence?.active && sequence.stage === "extras") sequence.completeStage("extras");
+          }}
+          className="font-display text-base leading-relaxed"
+        />
         <canvas
           ref={ref}
           width={W}

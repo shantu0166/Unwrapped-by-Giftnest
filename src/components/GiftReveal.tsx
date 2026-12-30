@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { Template } from "@/config/templates";
 import type { Occasion } from "@/config/themes";
 import type { TimelineItem } from "@/lib/extras-types";
+import { useSequence } from "@/lib/sequence";
 import type { SoundName } from "@/lib/sound";
 import { trackClient } from "@/lib/visitor";
 import Fortune from "./Fortune";
@@ -33,6 +34,8 @@ export default function GiftReveal({
   timeline?: TimelineItem[];
 }) {
   const [open, setOpen] = useState(false);
+  const sequence = useSequence();
+  const showExtras = !sequence?.active || sequence.isAtLeast("extras");
   return (
     <>
       <p className="mt-3 text-muted">{open ? "Scratch the message, flip a fortune, then send a little something back." : "Tap the box to untie the ribbon. Turn your sound on."}</p>
@@ -53,7 +56,7 @@ export default function GiftReveal({
           <ScratchMessage text={art.message} seed={seed} />
           <Timeline items={timeline} />
           <Fortune seed={seed} />
-          <GiftReactions slug={slug} />
+          {showExtras && <GiftReactions slug={slug} />}
           <ShareCard slug={slug} art={art} branded={branded} />
           <ButtonLink href="/occasions/newyear" className="mt-8">Send one back</ButtonLink>
           {branded && (

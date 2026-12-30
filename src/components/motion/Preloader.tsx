@@ -1,26 +1,47 @@
 "use client";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { useSequence } from "@/lib/sequence";
 import { playSound } from "@/lib/sound";
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export default function Preloader() {
   const reduce = useReducedMotion();
+  const sequence = useSequence();
   const [show, setShow] = useState(true);
+  const [skipped, setSkipped] = useState(false);
 
   useEffect(() => {
-    if (reduce || sessionStorage.getItem("unwrap:seen")) {
+    let seen = false;
+    try {
+      seen = Boolean(window.sessionStorage.getItem("unwrap:seen"));
+    } catch {
+      seen = false;
+    }
+    if (reduce || seen) {
+      setSkipped(true);
       setShow(false);
       return;
     }
     document.body.style.overflow = "hidden";
     playSound("swish");
+    const skipIntro = () => {
+      setSkipped(true);
+      setShow(false);
+      document.body.style.overflow = "";
+    };
+    window.addEventListener("giftnest:skip-intro", skipIntro);
     const timer = window.setTimeout(() => {
-      sessionStorage.setItem("unwrap:seen", "1");
+      try {
+        window.sessionStorage.setItem("unwrap:seen", "1");
+      } catch {
+        /* storage unavailable */
+      }
       setShow(false);
     }, 1850);
     return () => {
+      window.removeEventListener("giftnest:skip-intro", skipIntro);
       window.clearTimeout(timer);
       document.body.style.overflow = "";
     };
@@ -30,8 +51,15 @@ export default function Preloader() {
     if (!show) document.body.style.overflow = "";
   }, [show]);
 
+  if (skipped) return null;
+
   return (
-    <AnimatePresence onExitComplete={() => window.dispatchEvent(new Event("giftnest:preloader-done"))}>
+    <AnimatePresence
+      onExitComplete={() => {
+        window.dispatchEvent(new Event("giftnest:preloader-done"));
+        sequence?.completeStage("intro");
+      }}
+    >
       {show && (
         <m.div
           key="preloader"

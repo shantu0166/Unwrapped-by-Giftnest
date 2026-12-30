@@ -93,7 +93,7 @@ export default async function GiftPage({ params }: { params: Promise<{ slug: str
               <span className="stamp">a parcel for you</span>
               <h1 className="mt-5 text-4xl leading-[0.95] sm:text-5xl md:text-6xl">{g.to_name}, this is for you</h1>
             </Reveal>
-            <Reveal variant="seal" delay={140}>
+            <Reveal variant="seal" delay={140} sequenceDone>
               <GiftReveal
                 art={art}
                 seed={slug}

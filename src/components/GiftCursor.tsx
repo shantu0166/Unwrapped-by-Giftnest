@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-export default function GiftCursor() {
+export default function GiftCursor({ paused = false }: { paused?: boolean }) {
   const [active, setActive] = useState(false);
   const hostRef = useRef<HTMLDivElement>(null);
 
@@ -13,7 +13,7 @@ export default function GiftCursor() {
   }, []);
 
   useEffect(() => {
-    if (!active) return;
+    if (!active || paused) return;
     const host = hostRef.current;
     if (!host) return;
     document.documentElement.classList.add("has-gift-cursor");
@@ -84,8 +84,9 @@ export default function GiftCursor() {
       document.documentElement.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("blur", onLeave);
       document.documentElement.classList.remove("has-gift-cursor");
+      host.style.opacity = "0";
     };
-  }, [active]);
+  }, [active, paused]);
 
   if (!active) return null;
   return (

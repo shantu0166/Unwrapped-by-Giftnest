@@ -5,7 +5,7 @@ type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: 
 
 const COLORS = ["#FFB627", "#FF4B3E", "#FFF3D6", "#BFD8B8"];
 
-export default function SparkleTrail() {
+export default function SparkleTrail({ paused = false }: { paused?: boolean }) {
   const [active, setActive] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -17,7 +17,7 @@ export default function SparkleTrail() {
   }, []);
 
   useEffect(() => {
-    if (!active) return;
+    if (!active || paused) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -136,7 +136,7 @@ export default function SparkleTrail() {
       window.removeEventListener("resize", resize);
       ctx.clearRect(0, 0, w, h);
     };
-  }, [active]);
+  }, [active, paused]);
 
   if (!active) return null;
   return <canvas ref={canvasRef} aria-hidden className="pointer-events-none fixed inset-0 z-[91] hidden lg:block" />;

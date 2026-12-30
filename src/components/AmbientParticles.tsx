@@ -26,18 +26,25 @@ function stylesFor(occasion: Occasion) {
   }
 }
 
-export default function AmbientParticles() {
+export default function AmbientParticles({ paused = false }: { paused?: boolean }) {
   const pathname = usePathname();
   const match = pathname.match(/^\/occasions\/([^/]+)/);
   const [mood, setMood] = useState<Occasion>("newyear");
   const occasion = (match && OCCASIONS.includes(match[1] as Occasion) ? (match[1] as Occasion) : mood) as Occasion;
   const [active, setActive] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pausedRef = useRef(paused);
+  const kickRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setActive(true);
   }, []);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    if (!paused) kickRef.current();
+  }, [paused]);
 
   useEffect(() => {
     const read = () => {
@@ -126,7 +133,7 @@ export default function AmbientParticles() {
 
     const tick = (now: number) => {
       raf = 0;
-      if (document.hidden) return;
+      if (document.hidden || pausedRef.current) return;
       const dt = Math.min(2.5, Math.max(0.5, (now - last) / 16.67));
       last = now;
       ctx.clearRect(0, 0, w, h);
@@ -161,21 +168,29 @@ export default function AmbientParticles() {
       raf = requestAnimationFrame(tick);
     };
 
+    const kick = () => {
+      if (!raf && !document.hidden && !pausedRef.current) {
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    };
+    kickRef.current = kick;
+
     const onVisibility = () => {
       if (document.hidden) {
         cancelAnimationFrame(raf);
         raf = 0;
-      } else if (!raf) {
-        last = performance.now();
-        raf = requestAnimationFrame(tick);
+      } else {
+        kick();
       }
     };
 
     window.addEventListener("resize", resize, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
-    raf = requestAnimationFrame(tick);
+    kick();
 
     return () => {
+      kickRef.current = () => {};
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVisibility);

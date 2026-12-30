@@ -1,5 +1,6 @@
 "use client";
 import { m, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useSequence } from "@/lib/sequence";
 
 const SPARKLES = Array.from({ length: 9 }, (_, i) => ({
   left: `${(i * 17 + 7) % 94}%`,
@@ -12,6 +13,8 @@ const SPARKLES = Array.from({ length: 9 }, (_, i) => ({
 
 export default function BackgroundFX() {
   const reduce = useReducedMotion();
+  const sequence = useSequence();
+  const canAnimate = !sequence?.active || sequence.isAtLeast("enter");
   const { scrollYProgress } = useScroll();
   const ribbonA = useTransform(scrollYProgress, [0, 1], [-70, 110]);
   const ribbonB = useTransform(scrollYProgress, [0, 1], [90, -90]);
@@ -21,19 +24,19 @@ export default function BackgroundFX() {
       <m.div
         className="absolute -left-40 top-[-12%] size-[34rem] rounded-full opacity-70"
         style={{ background: "radial-gradient(circle at 40% 40%, rgb(var(--accent2) / .42), transparent 68%)" }}
-        animate={reduce ? undefined : { x: [0, 46, -18, 0], y: [0, 32, -22, 0], scale: [1, 1.07, 0.96, 1] }}
+        animate={reduce || !canAnimate ? undefined : { x: [0, 46, -18, 0], y: [0, 32, -22, 0], scale: [1, 1.07, 0.96, 1] }}
         transition={{ duration: 24, repeat: Infinity, ease: "easeInOut" }}
       />
       <m.div
         className="absolute -right-32 top-[28%] size-[30rem] rounded-full opacity-60"
         style={{ background: "radial-gradient(circle at 50% 50%, rgb(var(--accent) / .26), transparent 68%)" }}
-        animate={reduce ? undefined : { x: [0, -42, 24, 0], y: [0, 26, -30, 0], scale: [1, 0.94, 1.08, 1] }}
+        animate={reduce || !canAnimate ? undefined : { x: [0, -42, 24, 0], y: [0, 26, -30, 0], scale: [1, 0.94, 1.08, 1] }}
         transition={{ duration: 28, repeat: Infinity, ease: "easeInOut" }}
       />
       <m.div
         className="absolute bottom-[-16%] left-[24%] hidden size-[32rem] rounded-full opacity-60 sm:block"
         style={{ background: "radial-gradient(circle at 50% 50%, rgb(var(--soft) / .75), transparent 68%)" }}
-        animate={reduce ? undefined : { x: [0, 34, -26, 0], y: [0, -22, 18, 0], scale: [1, 1.05, 0.97, 1] }}
+        animate={reduce || !canAnimate ? undefined : { x: [0, 34, -26, 0], y: [0, -22, 18, 0], scale: [1, 1.05, 0.97, 1] }}
         transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
       />
 
@@ -42,7 +45,7 @@ export default function BackgroundFX() {
           key={i}
           className={`absolute ${i > 4 ? "hidden sm:block" : ""}`}
           style={{ left: s.left, top: s.top, color: s.color }}
-          animate={reduce ? undefined : { y: [0, -18, 0], x: [0, i % 2 ? 7 : -7, 0], opacity: [0, 0.85, 0], rotate: [0, 45, 90], scale: [0.7, 1, 0.7] }}
+          animate={reduce || !canAnimate ? undefined : { y: [0, -18, 0], x: [0, i % 2 ? 7 : -7, 0], opacity: [0, 0.85, 0], rotate: [0, 45, 90], scale: [0.7, 1, 0.7] }}
           transition={{ duration: s.duration, delay: s.delay, repeat: Infinity, ease: "easeInOut" }}
         >
           <svg width={s.size} height={s.size} viewBox="0 0 24 24" fill="none">
@@ -54,7 +57,7 @@ export default function BackgroundFX() {
       <m.div
         className="absolute -left-24 top-[34%] hidden w-[34rem] opacity-70 sm:block"
         style={{ y: reduce ? 0 : ribbonA }}
-        animate={reduce ? undefined : { rotate: [-2, 2, -2] }}
+        animate={reduce || !canAnimate ? undefined : { rotate: [-2, 2, -2] }}
         transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
       >
         <svg viewBox="0 0 520 180" fill="none" className="w-full">
@@ -66,7 +69,7 @@ export default function BackgroundFX() {
       <m.div
         className="absolute -right-32 top-[58%] hidden w-[30rem] opacity-70 lg:block"
         style={{ y: reduce ? 0 : ribbonB }}
-        animate={reduce ? undefined : { rotate: [2, -2, 2] }}
+        animate={reduce || !canAnimate ? undefined : { rotate: [2, -2, 2] }}
         transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
       >
         <svg viewBox="0 0 480 160" fill="none" className="w-full">

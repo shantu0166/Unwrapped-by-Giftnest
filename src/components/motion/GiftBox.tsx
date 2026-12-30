@@ -3,6 +3,7 @@ import { m, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { themes, type Occasion } from "@/config/themes";
 import { burstConfetti } from "@/lib/celebrate";
+import { useSequence } from "@/lib/sequence";
 import { playSound, type SoundName } from "@/lib/sound";
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -31,13 +32,48 @@ export default function GiftBox({
 }) {
   const [stage, setStage] = useState<"closed" | "shaking" | "open">("closed");
   const timer = useRef<number | null>(null);
+  const queuedRef = useRef(false);
+  const autoFinalRef = useRef(false);
+  const [queued, setQueued] = useState(false);
+  const [heartsDone, setHeartsDone] = useState(false);
   const reduce = useReducedMotion();
+  const sequence = useSequence();
+  const sequenceActive = Boolean(sequence?.active);
+  const sequenceStage = sequence?.stage ?? "extras";
   const t = themes[occasion];
   const open = stage === "open";
   const shaking = stage === "shaking";
+  const waiting = sequenceActive && (sequenceStage === "intro" || sequenceStage === "enter");
+  const idle = sequenceActive && !reduce && (sequenceStage === "ready" || sequenceStage === "extras");
+
+  const startSequenceOpen = useCallback(() => {
+    if (!sequence || !sequence.beginOpen()) return;
+    setStage("shaking");
+    playSound("swish");
+    timer.current = window.setTimeout(() => {
+      timer.current = null;
+      setStage("open");
+      onOpen?.();
+      sequence.completeStage("open");
+    }, 440);
+  }, [sequence, onOpen]);
 
   const openGift = useCallback(() => {
     if (stage !== "closed") return;
+    if (sequenceActive) {
+      if (sequenceStage === "intro" || sequenceStage === "enter") {
+        if (!queuedRef.current) {
+          queuedRef.current = true;
+          setQueued(true);
+        }
+        return;
+      }
+      if (sequenceStage !== "ready") return;
+      queuedRef.current = false;
+      setQueued(false);
+      startSequenceOpen();
+      return;
+    }
     if (reduce) {
       setStage("open");
       onOpen?.();
@@ -53,7 +89,7 @@ export default function GiftBox({
       window.setTimeout(() => playSound(moodSound ?? "pop"), 520);
       window.setTimeout(() => void burstConfetti(t.confetti), 600);
     }, 440);
-  }, [stage, reduce, onOpen, t.confetti, moodSound]);
+  }, [stage, reduce, onOpen, t.confetti, moodSound, sequenceActive, sequenceStage, startSequenceOpen]);
 
   useEffect(
     () => () => {
@@ -61,6 +97,37 @@ export default function GiftBox({
     },
     [],
   );
+
+  useEffect(() => {
+    if (!sequenceActive || reduce || sequenceStage !== "ready" || !queuedRef.current || stage !== "closed") return;
+    queuedRef.current = false;
+    setQueued(false);
+    startSequenceOpen();
+  }, [sequenceActive, reduce, sequenceStage, stage, startSequenceOpen]);
+
+  useEffect(() => {
+    if (!sequenceActive || !reduce || sequenceStage !== "extras" || autoFinalRef.current) return;
+    autoFinalRef.current = true;
+    if (stage === "closed") {
+      setStage("open");
+      onOpen?.();
+    }
+  }, [sequenceActive, reduce, sequenceStage, stage, onOpen]);
+
+  useEffect(() => {
+    if (!sequenceActive || sequenceStage !== "reveal") return;
+    playSound(moodSound ?? "pop");
+    void burstConfetti(t.confetti);
+  }, [sequenceActive, sequenceStage, moodSound, t.confetti]);
+
+  useEffect(() => {
+    if (!sequenceActive || reduce || sequenceStage !== "reveal" || heartsDone) return;
+    const id = window.setTimeout(() => {
+      setHeartsDone(true);
+      sequence?.completeStage("reveal");
+    }, 2800);
+    return () => window.clearTimeout(id);
+  }, [sequenceActive, reduce, sequenceStage, heartsDone, sequence]);
 
   useEffect(() => {
     let lx = 0;
@@ -107,15 +174,19 @@ export default function GiftBox({
   const ribbon = `rgb(${t.accent})`;
   const gold = `rgb(${t.accent2})`;
   const T = (delay: number, duration: number) => (reduce ? { duration: 0 } : { delay, duration, ease: EASE });
+  const showHearts = sequenceActive ? !reduce && (sequenceStage === "reveal" || sequenceStage === "extras") : open && !reduce;
+  const showContent = sequenceActive ? sequenceStage === "extras" || (sequenceStage === "reveal" && heartsDone) : open;
 
   return (
     <div className="relative grid min-h-[22rem] w-full place-items-center">
       <button
         type="button"
-        aria-label={open ? "Gift opened" : shaking ? "Unwrapping the gift" : "Open the gift"}
+        aria-label={open ? "Gift opened" : shaking ? "Unwrapping the gift" : waiting ? "Tying the ribbon, please wait" : "Open the gift"}
+        aria-disabled={waiting || undefined}
+        aria-busy={waiting || undefined}
         disabled={open || shaking}
         onClick={openGift}
-        className="group relative mt-14 block h-[15.5rem] w-[13rem] [perspective:1000px] sm:h-[16.5rem] sm:w-[14rem]"
+        className={`group relative mt-14 block h-[15.5rem] w-[13rem] [perspective:1000px] sm:h-[16.5rem] sm:w-[14rem] ${waiting ? "cursor-wait" : ""} ${idle ? "float-y" : ""}`}
       >
         <m.div
           className="absolute inset-0 [transform-style:preserve-3d]"
@@ -241,7 +312,7 @@ export default function GiftBox({
           <span aria-hidden className="absolute bottom-[10.4rem] left-1/2 h-[2px] w-12 -translate-x-1/2 rounded-full bg-accent/40 blur-[1px]" />
         </m.div>
 
-        {open && !reduce &&
+        {showHearts &&
           HEARTS.map((h, i) => (
             <m.span
               key={i}
@@ -251,6 +322,9 @@ export default function GiftBox({
               initial={{ opacity: 0, x: h.x, y: 0, scale: 0.4, rotate: h.rot }}
               animate={{ opacity: [0, 1, 1, 0], x: [h.x, h.x + h.drift], y: [0, h.rise], scale: [0.4, 1.05, 0.85], rotate: h.rot + 14 }}
               transition={{ duration: 1.7, delay: 0.55 + h.delay, ease: "easeOut" }}
+              onAnimationComplete={() => {
+                if (sequenceActive && i === HEARTS.length - 1) sequence?.completeStage("reveal");
+              }}
             >
               <svg viewBox="0 0 24 24" width={h.size} height={h.size} fill="currentColor">
                 <path d="M12 21s-7.5-4.7-7.5-10A4.2 4.2 0 0 1 12 8.2 4.2 4.2 0 0 1 19.5 11c0 5.3-7.5 10-7.5 10Z" />
@@ -259,7 +333,13 @@ export default function GiftBox({
           ))}
       </button>
 
-      {!open && !shaking && (
+      {waiting && (
+        <p role="status" aria-live="polite" className="mt-3 text-center text-[11px] font-medium text-muted">
+          {queued ? "Ribbon's tied — opening in a moment." : "Tying the ribbon…"}
+        </p>
+      )}
+
+      {!open && !shaking && !waiting && (
         <div className="mt-3 flex flex-col items-center gap-1 text-center">
           <button
             type="button"
@@ -272,11 +352,11 @@ export default function GiftBox({
         </div>
       )}
 
-      {open && children && (
+      {showContent && children && (
         <m.div
           initial={reduce ? false : { opacity: 0, y: 26, rotate: 0.8 }}
           animate={{ opacity: 1, y: 0, rotate: 0 }}
-          transition={{ delay: reduce ? 0 : 0.98, duration: reduce ? 0 : 0.7, ease: EASE }}
+          transition={{ delay: reduce || sequenceActive ? 0 : 0.98, duration: reduce ? 0 : 0.7, ease: EASE }}
           className="relative z-30 mt-8 w-full text-center"
         >
           {children}

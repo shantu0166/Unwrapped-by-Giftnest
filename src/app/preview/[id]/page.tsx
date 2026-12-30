@@ -39,7 +39,7 @@ export default async function Preview({ params }: { params: Promise<{ id: string
               <ButtonLink variant="outline" href="/occasions/newyear">See other designs</ButtonLink>
             </div>
           </Reveal>
-          <Reveal variant="seal" delay={140} className="relative mx-auto w-full max-w-[26rem]">
+          <Reveal variant="seal" delay={140} sequenceDone className="relative mx-auto w-full max-w-[26rem]">
             <span aria-hidden className="absolute inset-x-4 top-28 -z-10 h-[21rem] rotate-[4deg] rounded-paper bg-accent2/50 shadow-paper" />
             <span aria-hidden className="stamp absolute right-2 top-2 z-20 rotate-3">tap to unwrap</span>
             <div className="relative flex justify-center">
