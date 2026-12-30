@@ -20,7 +20,11 @@ export default function GiftReveal({ art, seed, branded }: { art: Template; seed
           </div>
           <Fortune seed={seed} />
           <ButtonLink href="/occasions/newyear" className="mt-8">Send one back</ButtonLink>
-          {branded && <p className="mt-4 text-sm text-muted">Wrapped with Unwrap</p>}
+          {branded && (
+            <p className="mx-auto mt-4 inline-flex items-center rounded-md border border-dashed border-fg/25 bg-surface/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
+              Unwrapped by GiftNest
+            </p>
+          )}
         </div>
       </GiftBox>
     </>

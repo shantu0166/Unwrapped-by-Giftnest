@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { paymentsOn, plans } from "@/config/site";
+import { expiryLabel, featureAllowed, formatPrice, getPlan, planAllowsTheme, planFeatures, plans, type PlanId } from "@/lib/plans";
 import type { Template } from "@/config/templates";
 import TemplateArt from "./TemplateArt";
 import { Button } from "./ui/Button";
@@ -22,29 +22,53 @@ const loadRazorpay = () =>
 async function post(path: string, body: object) {
   const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error);
+  if (!res.ok) throw new Error(data.error || "Something went wrong. Try again.");
   return data;
 }
 
 const input = "w-full rounded-[0.9rem] border-2 border-fg/15 bg-surface px-4 py-3 font-sans text-base font-normal tracking-normal shadow-[inset_0_1px_0_rgb(255_255_255_/_0.8)] transition-colors placeholder:text-muted/50 focus:border-accent focus:outline-none";
 const label = "grid gap-1.5 text-sm font-semibold tracking-tight";
 
+function LockIcon({ className = "size-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <rect x="4" y="10" width="16" height="10" rx="2" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+    </svg>
+  );
+}
+
+function CheckIcon({ className = "size-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <path d="m5 12 4.5 4.5L19 7" />
+    </svg>
+  );
+}
+
 export default function Customise({ t }: { t: Template }) {
   const router = useRouter();
-  const [f, setF] = useState({ to: "", from: "", message: t.message as string, plan: "free" });
+  const [f, setF] = useState<{ to: string; from: string; message: string; plan: PlanId }>({ to: "", from: "", message: t.message as string, plan: "free" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const bind = (k: keyof typeof f) => ({ value: f[k], onChange: (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value }) });
+  const bind = (k: "to" | "from" | "message") => ({ value: f[k], onChange: (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value }) });
   const done = (slug: string) => router.push(`/success/${slug}`);
   const stop = (e: unknown) => { setError((e as Error).message); setBusy(false); };
 
+  const selectedPlan = getPlan(f.plan) ?? plans[0];
+  const templateAllowed = planAllowsTheme(selectedPlan, t.id);
+  const upgradeForTemplate = plans.find((p) => planAllowsTheme(p, t.id));
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!templateAllowed) return;
     setBusy(true);
     setError("");
     try {
       const order = await post("/api/order", { ...f, template: t.id });
       if (order.slug) return done(order.slug);
+      // TODO(payments): Connect the payment provider checkout here. The server
+      // keeps the gift pending until the provider's payment is verified.
       const Razorpay = await loadRazorpay();
       new Razorpay({
         key: order.keyId, order_id: order.orderId, amount: order.amount, currency: "INR", name: "Unwrap",
@@ -77,13 +101,69 @@ export default function Customise({ t }: { t: Template }) {
         <label className={label}>Their name<input required maxLength={40} className={input} {...bind("to")} /></label>
         <label className={label}>Your name<input required maxLength={40} className={input} {...bind("from")} /></label>
         <label className={label}>Message<textarea required maxLength={280} rows={3} className={`${input} resize-y`} {...bind("message")} /></label>
-        <label className={label}>Plan
-          <select className={input} {...bind("plan")}>
-            {plans.filter((p) => p.id === "free" || (paymentsOn && p.id === "clean")).map((p) => <option key={p.id} value={p.id}>{p.label}, {p.price ? `₹${p.price}` : "free"}</option>)}
-          </select>
-        </label>
+
+        <fieldset>
+          <legend className={label}>Plan</legend>
+          <div className="mt-1.5 grid gap-2.5 sm:grid-cols-3">
+            {plans.map((p) => {
+              const active = p.id === f.plan;
+              return (
+                <label
+                  key={p.id}
+                  className={`relative flex cursor-pointer flex-col gap-1 rounded-[0.9rem] border-2 px-3 py-2.5 transition-colors focus-within:ring-2 focus-within:ring-accent/50 ${active ? "border-accent bg-accent/10" : "border-fg/15 bg-surface hover:border-fg/30"}`}
+                >
+                  <input
+                    type="radio"
+                    name="plan"
+                    value={p.id}
+                    checked={active}
+                    onChange={() => setF({ ...f, plan: p.id })}
+                    className="sr-only"
+                  />
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className="font-display text-lg font-semibold leading-none">{p.name}</span>
+                    <span className="font-display text-lg font-semibold leading-none text-accent">{formatPrice(p.price)}</span>
+                  </span>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
+                    {p.price === 0 ? "free" : "per gift"} · {expiryLabel(p.expiryDays)} link
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <div className="paper-inner rounded-[1rem] p-4">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted">Included in {selectedPlan.name}</p>
+          <ul className="mt-3 grid gap-2 text-sm">
+            {planFeatures.map((row) => {
+              const allowed = featureAllowed(selectedPlan, row.key);
+              const upgrade = getPlan(row.minPlan);
+              return (
+                <li key={row.key} className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 ${allowed ? "" : "text-muted"}`}>
+                  <span className="flex items-center gap-2">
+                    {allowed ? <CheckIcon className="size-4 shrink-0 text-accent" /> : <LockIcon className="size-4 shrink-0 text-muted" />}
+                    <span className={allowed ? "" : "opacity-70"}>{row.label}</span>
+                  </span>
+                  {!allowed && upgrade && (
+                    <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-accent">Upgrade to {upgrade.name}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {!templateAllowed && upgradeForTemplate && (
+            <p role="alert" className="mt-3 flex items-start gap-2 rounded-lg border border-accent/40 bg-accent/10 px-3 py-2 text-xs text-accent">
+              <LockIcon className="mt-0.5 size-3.5 shrink-0" />
+              <span>{t.name} needs the {upgradeForTemplate.name} plan. Pick a basic design or choose {upgradeForTemplate.name} above.</span>
+            </p>
+          )}
+        </div>
+
         {error && <p role="alert" className="rounded-lg border border-accent/40 bg-accent/10 px-3 py-2 text-sm text-accent">{error}</p>}
-        <Button disabled={busy} className="mt-1 w-full sm:w-auto sm:justify-self-start">{busy ? "Please wait" : f.plan === "free" ? "Wrap my gift" : "Pay with Razorpay"}</Button>
+        <Button disabled={busy || !templateAllowed} className="mt-1 w-full sm:w-auto sm:justify-self-start">
+          {busy ? "Please wait" : selectedPlan.price === 0 ? "Wrap my gift" : "Continue to payment"}
+        </Button>
       </form>
     </div>
   );

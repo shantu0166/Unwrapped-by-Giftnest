@@ -1,6 +1,25 @@
 import "server-only";
 
-export type Gift = { slug: string; template: string; plan: string; to_name: string; from_name: string; message: string; order_id: string | null; paid: boolean; delete_token: string };
+export type GiftStatus = "pending" | "active";
+
+export type Gift = {
+  slug: string;
+  template: string;
+  plan: string;
+  to_name: string;
+  from_name: string;
+  message: string;
+  photo_url: string | null;
+  music_url: string | null;
+  video_url: string | null;
+  custom_animation: boolean;
+  password_hash: string | null;
+  order_id: string | null;
+  paid: boolean;
+  status: GiftStatus;
+  delete_token: string;
+  expires_at: string;
+};
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SECRET_KEY;
@@ -27,13 +46,20 @@ export async function insertGift(g: Gift) {
 export async function markPaid(orderId: string) {
   if (local()) {
     const g = [...memory.values()].find((x) => x.order_id === orderId);
-    if (g) g.paid = true;
+    if (g) {
+      g.paid = true;
+      g.status = "active";
+    }
     return g;
   }
-  return (await db(`gifts?order_id=eq.${encodeURIComponent(orderId)}`, { method: "PATCH", body: JSON.stringify({ paid: true }) }))[0];
+  return (await db(`gifts?order_id=eq.${encodeURIComponent(orderId)}`, { method: "PATCH", body: JSON.stringify({ paid: true, status: "active" }) }))[0];
 }
 
 export async function getGift(slug: string) {
-  const g = local() ? memory.get(slug) : (await db(`gifts?slug=eq.${encodeURIComponent(slug)}&expires_at=gt.${new Date().toISOString()}`, { method: "GET" }))[0];
-  return g?.paid ? g : undefined;
+  return local() ? memory.get(slug) : (await db(`gifts?slug=eq.${encodeURIComponent(slug)}`, { method: "GET" }))[0];
+}
+
+export async function getGiftByOrderId(orderId: string) {
+  if (local()) return [...memory.values()].find((x) => x.order_id === orderId);
+  return (await db(`gifts?order_id=eq.${encodeURIComponent(orderId)}`, { method: "GET" }))[0];
 }

@@ -6,20 +6,3 @@ export const site = {
 };
 
 export const contactEmail = "hello@giftnest.example";
-
-export const paymentsOn = false;
-
-export const plans = [
-  {
-    id: "free",
-    label: "Free",
-    price: 0,
-    features: ["All 6 designs", "Share on WhatsApp", "Made with Unwrap"],
-  },
-  {
-    id: "clean",
-    label: "No branding",
-    price: 49,
-    features: ["All 6 designs", "Share on WhatsApp", "No Unwrap credit"],
-  },
-] as const;

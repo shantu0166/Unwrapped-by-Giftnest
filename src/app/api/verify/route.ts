@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { plans } from "@/config/site";
 import { limited, readJson } from "@/lib/guard";
-import { markPaid } from "@/lib/store";
+import { getPlan, plans } from "@/lib/plans";
+import { getGiftByOrderId, markPaid } from "@/lib/store";
 
 const fail = (error: string, status = 400) => Response.json({ error }, { status });
 
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
 
   const keyId = process.env.RAZORPAY_KEY_ID;
   const secret = process.env.RAZORPAY_KEY_SECRET;
-  if (!keyId || !secret) return fail("Payments are not set up yet.", 503);
+  if (!keyId || !secret) return fail("Payments are not connected yet.", 503);
 
   const expected = Buffer.from(createHmac("sha256", secret).update(`${orderId}|${paymentId}`).digest("hex"));
   const got = Buffer.from(signature.toLowerCase());
@@ -35,6 +35,8 @@ export async function POST(req: Request) {
   type RazorpayOrder = { id?: unknown; amount?: unknown; currency?: unknown; status?: unknown };
   let payment: RazorpayPayment;
   let order: RazorpayOrder;
+  // TODO(payments): When the final payment provider is connected, keep these
+  // server-side checks (signature, order id, amount and paid status) in place.
   try {
     const auth = `Basic ${Buffer.from(`${keyId}:${secret}`).toString("base64")}`;
     const [pRes, oRes] = await Promise.all([
@@ -48,7 +50,7 @@ export async function POST(req: Request) {
     return fail("Could not reach the payment provider. Try again.", 502);
   }
 
-  const expectedAmounts = new Set(plans.filter((p) => p.id === "clean" && p.price > 0).map((p) => p.price * 100));
+  const expectedAmounts = new Set(plans.filter((p) => p.price > 0).map((p) => p.price));
   const amountOk = typeof payment.amount === "number" && typeof order.amount === "number" && payment.amount === order.amount && expectedAmounts.has(order.amount);
   const statusOk =
     (payment.status === "captured" || payment.status === "authorized") &&
@@ -66,6 +68,12 @@ export async function POST(req: Request) {
   }
 
   try {
+    const pending = await getGiftByOrderId(orderId);
+    if (!pending) return fail("Gift not found.", 404);
+    const plan = getPlan(pending.plan);
+    if (!plan || plan.price !== order.amount) return fail("Payment could not be verified.");
+    if (pending.status === "active" && pending.paid) return Response.json({ slug: pending.slug });
+    if (pending.status !== "pending") return fail("Payment could not be verified.");
     const gift = await markPaid(orderId);
     return gift ? Response.json({ slug: gift.slug }) : fail("Gift not found.", 404);
   } catch {
