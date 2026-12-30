@@ -175,7 +175,7 @@ export default function Page() {
           </Reveal>
           <Reveal delay={120} className="md:pb-2">
             <p className="max-w-md text-muted md:ml-auto md:text-right">Tap any card to preview it inside the gift box, then make it theirs.</p>
-            <p className="mt-3 max-w-md font-display text-lg font-semibold md:ml-auto md:text-right">{basicThemeIds.length} free to start, all {templates.length} on Plus.</p>
+            <p className="mt-3 max-w-md font-display text-lg font-semibold md:ml-auto md:text-right">{basicThemeIds.length} free to start, all {templates.length} with Plus — coming soon.</p>
           </Reveal>
         </div>
         <div className="skew-target mt-10 md:mt-16">
@@ -191,7 +191,7 @@ export default function Page() {
             <Reveal variant="tape">
               <span className="stamp bg-bg">simple pricing</span>
               <Words as="h2" text="Start free. Add more when you like." className="mt-5 text-4xl md:text-5xl" />
-              <p className="mt-4 max-w-xl leading-relaxed text-muted">Begin with a free wrapped gift. Step up to Plus or Premium when you want every theme, photos, music or a longer link.</p>
+              <p className="mt-4 max-w-xl leading-relaxed text-muted">Begin with a free wrapped gift. Plus and Premium are coming soon — join the waitlist for every theme, photos, music and longer links.</p>
             </Reveal>
             <Reveal delay={120} variant="card">
               <Plans />

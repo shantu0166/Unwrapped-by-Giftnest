@@ -20,6 +20,7 @@ export type Plan = {
   features: readonly string[];
   limits: PlanLimits;
   expiryDays: number;
+  comingSoon: boolean;
 };
 
 export type PlanFeatureKey = "text" | "themes" | "photo" | "music" | "video" | "customAnimation" | "password";
@@ -67,6 +68,7 @@ export const plans: readonly Plan[] = [
       badge: true,
     },
     expiryDays: 7,
+    comingSoon: false,
   },
   {
     id: "plus",
@@ -85,6 +87,7 @@ export const plans: readonly Plan[] = [
       badge: false,
     },
     expiryDays: 90,
+    comingSoon: true,
   },
   {
     id: "premium",
@@ -110,6 +113,7 @@ export const plans: readonly Plan[] = [
       badge: false,
     },
     expiryDays: 365,
+    comingSoon: true,
   },
 ];
 

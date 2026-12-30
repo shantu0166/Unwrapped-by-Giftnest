@@ -29,7 +29,7 @@ export default function Pricing() {
             <Words as="h1" text="Free to wrap. Simple to share." className="mt-5 text-5xl sm:text-6xl md:text-7xl" />
           </Reveal>
           <Reveal delay={120}>
-            <p className="max-w-md leading-relaxed text-muted md:ml-auto md:text-right">Start with a free wrapped gift. Step up to Plus or Premium when you want more themes, longer links or extra touches. Prices are per gift.</p>
+            <p className="max-w-md leading-relaxed text-muted md:ml-auto md:text-right">Start free with a wrapped gift and a 7-day link. Plus and Premium are coming soon — join the waitlist to hear when more themes, longer links and extra touches arrive.</p>
           </Reveal>
         </div>
       </Section>

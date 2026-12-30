@@ -58,9 +58,12 @@ body::after {
 /* Pricing grid and price row */
 .plans-grid {
   display: grid;
-  gap: 1.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
   align-items: stretch;
+}
+@media (min-width: 1000px) {
+  .plans-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
 }
 .plan-card {
   min-width: 0;

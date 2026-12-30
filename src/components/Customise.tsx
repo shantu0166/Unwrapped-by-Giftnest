@@ -53,12 +53,15 @@ function CheckIcon({ className = "size-4" }: { className?: string }) {
 export default function Customise({ t, initialPlan }: { t: Template; initialPlan?: string }) {
   const router = useRouter();
   const reduce = useReducedMotion();
-  const [f, setF] = useState<{ to: string; from: string; message: string; plan: PlanId }>(() => ({
-    to: "",
-    from: "",
-    message: t.message as string,
-    plan: getPlan(initialPlan)?.id ?? "free",
-  }));
+  const [f, setF] = useState<{ to: string; from: string; message: string; plan: PlanId }>(() => {
+    const requested = getPlan(initialPlan);
+    return {
+      to: "",
+      from: "",
+      message: t.message as string,
+      plan: requested && !requested.comingSoon ? requested.id : "free",
+    };
+  });
   const [mood, setMood] = useState<MoodId | "">("");
   const [unlockAt, setUnlockAt] = useState("");
   const [timeline, setTimeline] = useState<TimelineItem[]>([]);
@@ -224,30 +227,43 @@ export default function Customise({ t, initialPlan }: { t: Template; initialPlan
           <div className="mt-1.5 grid gap-2.5 sm:grid-cols-3">
             {plans.map((p) => {
               const active = p.id === f.plan;
+              const locked = p.comingSoon;
               return (
                 <label
                   key={p.id}
-                  className={`relative flex cursor-pointer flex-col gap-1 rounded-[0.9rem] border-2 px-3 py-2.5 transition-colors focus-within:ring-2 focus-within:ring-accent/50 ${active ? "border-accent bg-accent/10" : "border-fg/15 bg-surface hover:border-fg/30"}`}
+                  aria-disabled={locked || undefined}
+                  className={`relative flex flex-col gap-1 rounded-[0.9rem] border-2 px-3 py-2.5 transition-colors ${locked ? "cursor-not-allowed border-dashed border-fg/20 bg-bg/60" : active ? "cursor-pointer border-accent bg-accent/10 focus-within:ring-2 focus-within:ring-accent/50" : "cursor-pointer border-fg/15 bg-surface hover:border-fg/30 focus-within:ring-2 focus-within:ring-accent/50"}`}
                 >
                   <input
                     type="radio"
                     name="plan"
                     value={p.id}
                     checked={active}
+                    disabled={locked}
                     onChange={() => setF({ ...f, plan: p.id })}
                     className="sr-only"
                   />
                   <span className="flex items-baseline justify-between gap-2">
-                    <span className="font-display text-lg font-semibold leading-none">{p.name}</span>
-                    <span className="font-display text-lg font-semibold leading-none text-accent">{formatPrice(p.price)}</span>
+                    <span className="inline-flex items-center gap-1.5 font-display text-lg font-semibold leading-none">
+                      {locked && <LockIcon className="size-3.5 shrink-0 text-muted" />}
+                      {p.name}
+                    </span>
+                    <span className={`font-display text-lg font-semibold leading-none ${locked ? "text-muted" : "text-accent"}`}>{formatPrice(p.price)}</span>
                   </span>
                   <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
-                    {p.price === 0 ? "free" : "per gift"} · {expiryLabel(p.expiryDays)} link
+                    {locked ? "coming soon · waitlist open" : `${p.price === 0 ? "free" : "per gift"} · ${expiryLabel(p.expiryDays)} link`}
                   </span>
                 </label>
               );
             })}
           </div>
+          <p className="mt-2.5 text-xs leading-relaxed text-muted">
+            Free works end to end today. Plus and Premium are coming soon —{" "}
+            <Link href="/pricing#waitlist" className="font-semibold text-accent underline decoration-dashed underline-offset-4">
+              join the waitlist
+            </Link>
+            .
+          </p>
         </fieldset>
 
         <div className="paper-inner rounded-[1rem] p-4">
@@ -263,37 +279,44 @@ export default function Customise({ t, initialPlan }: { t: Template; initialPlan
                     <span className={allowed ? "" : "opacity-70"}>{row.label}</span>
                   </span>
                   {!allowed && upgrade && (
-                    <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-accent">Upgrade to {upgrade.name}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-accent">
+                      {upgrade.comingSoon ? `${upgrade.name} · coming soon` : `Upgrade to ${upgrade.name}`}
+                    </span>
                   )}
                 </li>
               );
             })}
           </ul>
           {!templateAllowed && upgradeForTemplate && (
-            <div role="alert" className="mt-3 flex flex-col gap-2.5 rounded-lg border border-accent/40 bg-accent/10 px-3 py-2.5 text-xs leading-relaxed text-accent sm:flex-row sm:items-center sm:justify-between">
+            <div role="alert" className="mt-3 grid gap-2.5 rounded-lg border border-accent/40 bg-accent/10 px-3 py-2.5 text-xs leading-relaxed text-accent">
               <span className="flex items-start gap-2">
                 <LockIcon className="mt-0.5 size-3.5 shrink-0" />
                 <span>
-                  <strong className="font-semibold">{t.name} is a {upgradeForTemplate.name} design and isn&apos;t included on Free.</strong> Switch to {upgradeForTemplate.name} below to send it, or{" "}
-                  <Link href="/occasions/newyear" className="font-semibold underline decoration-dashed underline-offset-4">
-                    pick a Free design
-                  </Link>.
+                  <strong className="font-semibold">{t.name} is a {upgradeForTemplate.name} design and isn&apos;t included on Free.</strong>{" "}
+                  {upgradeForTemplate.comingSoon ? `${upgradeForTemplate.name} is coming soon.` : `Switch to ${upgradeForTemplate.name} below to send it.`} Pick a Free design, or join the waitlist.
                 </span>
               </span>
-              <button
-                type="button"
-                onClick={() => setF({ ...f, plan: upgradeForTemplate.id })}
-                className="shrink-0 rounded-[0.7rem] border-2 border-accent bg-accent px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-onaccent transition-transform hover:-translate-y-0.5"
-              >
-                Switch to {upgradeForTemplate.name} · {formatPrice(upgradeForTemplate.price)}
-              </button>
+              <span className="flex flex-wrap gap-2">
+                <Link
+                  href="/pricing#waitlist"
+                  className="inline-flex min-h-11 items-center rounded-[0.7rem] border-2 border-accent bg-accent px-3 text-[11px] font-bold uppercase tracking-[0.1em] text-onaccent transition-transform hover:-translate-y-0.5"
+                >
+                  Join {upgradeForTemplate.name} waitlist
+                </Link>
+                <Link
+                  href="/occasions/newyear"
+                  className="inline-flex min-h-11 items-center rounded-[0.7rem] border-2 border-accent/40 bg-surface px-3 text-[11px] font-bold uppercase tracking-[0.1em] text-accent transition-colors hover:border-accent"
+                >
+                  Pick a Free design
+                </Link>
+              </span>
             </div>
           )}
         </div>
 
         {error && <p role="alert" className="rounded-lg border border-accent/40 bg-accent/10 px-3 py-2 text-sm text-accent">{error}</p>}
         <Button disabled={busy || !templateAllowed} className="mt-1 w-full sm:w-auto sm:justify-self-start">
-          {busy ? "Please wait" : !templateAllowed && upgradeForTemplate ? `Switch to ${upgradeForTemplate.name} to continue` : selectedPlan.price === 0 ? "Wrap my gift" : "Continue to payment"}
+          {busy ? "Please wait" : !templateAllowed && upgradeForTemplate ? `${upgradeForTemplate.name} is coming soon` : selectedPlan.price === 0 ? "Wrap my gift" : "Continue to payment"}
         </Button>
       </form>
     </div>

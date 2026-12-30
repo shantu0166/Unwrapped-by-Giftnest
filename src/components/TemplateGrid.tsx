@@ -1,19 +1,19 @@
 import Link from "next/link";
 import { templates } from "@/config/templates";
-import { getPlan, planAllowsTheme } from "@/lib/plans";
+import { getPlan, planAllowsTheme, planForTheme } from "@/lib/plans";
 import CountUp from "./motion/CountUp";
 import Reveal from "./Reveal";
 import Tilt from "./Tilt";
 import TemplateArt from "./TemplateArt";
 
-function LockBadge() {
+function LockBadge({ label }: { label: string }) {
   return (
     <span className="absolute right-3 top-3 z-20 inline-flex items-center gap-1 rounded-full border border-fg/20 bg-surface/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-fg shadow-sm backdrop-blur-sm">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-3" aria-hidden>
         <rect x="4" y="10" width="16" height="10" rx="2" />
         <path d="M8 10V7a4 4 0 0 1 8 0v3" />
       </svg>
-      Plus
+      {label} soon
     </span>
   );
 }
@@ -31,7 +31,7 @@ export default function TemplateGrid() {
                 <div className={i % 2 ? "tilt-r" : "tilt-l"}>
                   <Tilt>
                     <TemplateArt t={t} />
-                    {locked && <LockBadge />}
+                    {locked && <LockBadge label={planForTheme(t.id)?.name ?? "Plus"} />}
                   </Tilt>
                 </div>
                 <div className="mt-4 flex items-baseline justify-between gap-2 px-1">

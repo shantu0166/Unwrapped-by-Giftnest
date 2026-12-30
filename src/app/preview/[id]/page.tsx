@@ -45,14 +45,25 @@ export default async function Preview({ params }: { params: Promise<{ id: string
             <p className="mt-4 max-w-sm text-sm text-muted">Nothing is sent yet — this is just the dry run.</p>
             {lockedOnFree && unlockPlan && (
               <p className="mt-4 max-w-sm rounded-[0.9rem] border border-accent/40 bg-accent/10 px-3 py-2.5 text-sm leading-relaxed text-accent">
-                <strong className="font-semibold">{t.name} is a {unlockPlan.name} design.</strong> It isn&apos;t included on Free. Free includes {freeNames.join(", ")}. Choose {unlockPlan.name} to send this one.
+                <strong className="font-semibold">{t.name} is a {unlockPlan.name} design.</strong>{" "}
+                {unlockPlan.comingSoon ? `${unlockPlan.name} is coming soon and this design is locked for now.` : `It isn't included on Free.`} Free includes {freeNames.join(", ")}.{" "}
+                {unlockPlan.comingSoon ? `Join the ${unlockPlan.name} waitlist or pick a Free design.` : `Choose ${unlockPlan.name} to send this one.`}
               </p>
             )}
             <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
-              <ButtonLink href={lockedOnFree && unlockPlan ? `/create/${t.id}?plan=${unlockPlan.id}` : `/create/${t.id}`}>
-                {lockedOnFree && unlockPlan ? `Unlock ${t.name} with ${unlockPlan.name}` : "Personalise this design"}
-              </ButtonLink>
-              <ButtonLink variant="outline" href="/occasions/newyear">See other designs</ButtonLink>
+              {lockedOnFree && unlockPlan && unlockPlan.comingSoon ? (
+                <>
+                  <ButtonLink href="/pricing#waitlist">Join the {unlockPlan.name} waitlist</ButtonLink>
+                  <ButtonLink variant="outline" href="/occasions/newyear">See Free designs</ButtonLink>
+                </>
+              ) : (
+                <>
+                  <ButtonLink href={lockedOnFree && unlockPlan ? `/create/${t.id}?plan=${unlockPlan.id}` : `/create/${t.id}`}>
+                    {lockedOnFree && unlockPlan ? `Unlock ${t.name} with ${unlockPlan.name}` : "Personalise this design"}
+                  </ButtonLink>
+                  <ButtonLink variant="outline" href="/occasions/newyear">See other designs</ButtonLink>
+                </>
+              )}
             </div>
           </Reveal>
           <Reveal variant="seal" delay={140} sequenceDone className="relative mx-auto w-full max-w-[26rem]">
