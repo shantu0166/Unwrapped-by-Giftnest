@@ -1,4 +1,5 @@
 import Share from "@/components/Share";
+import SuccessChime from "@/components/SuccessChime";
 import Reveal from "@/components/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Card";
@@ -7,6 +8,7 @@ export default async function Success({ params }: { params: Promise<{ slug: stri
   const { slug } = await params;
   return (
     <main className="relative overflow-x-clip">
+      <SuccessChime />
       <span aria-hidden className="pointer-events-none absolute right-[-8rem] top-16 -z-10 size-96 rounded-full border-[30px] border-soft/60" />
       <Section className="!max-w-lg !py-12 md:!py-16">
         <Reveal variant="seal">

@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useState, type ReactNode } from "react";
 import { themes, type Occasion } from "@/config/themes";
 import { burstConfetti } from "@/lib/celebrate";
+import { playSound } from "@/lib/sound";
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -28,6 +29,8 @@ export default function GiftBox({ occasion, children, onOpen }: { occasion: Occa
           if (open) return;
           setOpen(true);
           onOpen?.();
+          playSound("swish");
+          window.setTimeout(() => playSound("pop"), 560);
           void burstConfetti(t.confetti);
         }}
         className="group relative mt-14 block h-[15.5rem] w-[13rem] [perspective:1000px] sm:h-[16.5rem] sm:w-[14rem]"

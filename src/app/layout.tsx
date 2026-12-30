@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
 import BrandLink from "@/components/BrandLink";
 import SiteEffects from "@/components/SiteEffects";
+import SoundToggle from "@/components/SoundToggle";
 import ThemeScope from "@/components/ThemeScope";
 import Preloader from "@/components/motion/Preloader";
 import RibbonScroll from "@/components/motion/RibbonScroll";
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SmoothScroll />
         <Preloader />
         <SiteEffects />
+        <SoundToggle />
         <RibbonScroll />
         <ThemeScope occasion="newyear" className="relative flex min-h-dvh flex-col overflow-x-clip">
           <nav className="sticky top-0 z-50 border-b border-fg/10 bg-bg/85 backdrop-blur-md">
