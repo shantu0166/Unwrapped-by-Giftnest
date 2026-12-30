@@ -67,6 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Link href="/terms" className="transition-colors hover:text-accent">Terms</Link>
                 <Link href="/refund-policy" className="transition-colors hover:text-accent">Refund &amp; Cancellation</Link>
                 <Link href="/occasions" className="transition-colors hover:text-accent">Occasions</Link>
+                <Link href="/wrapped" className="transition-colors hover:text-accent">Wrapped</Link>
               </div>
             </div>
           </footer>

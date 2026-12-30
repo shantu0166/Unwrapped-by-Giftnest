@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { REACTIONS, type Reaction } from "@/lib/extras-types";
+import { getVisitorId } from "@/lib/visitor";
 
 const LABELS: Record<Reaction, string> = { heart: "Love", clap: "Clap", laugh: "Laugh" };
 
@@ -38,7 +39,7 @@ export default function GiftReactions({ slug }: { slug: string }) {
       const res = await fetch("/api/reactions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug, reaction }),
+        body: JSON.stringify({ slug, reaction, userId: getVisitorId() }),
       });
       if (!res.ok) throw new Error("failed");
       setSent(reaction);

@@ -11,12 +11,16 @@ export default function GiftLock({ unlockAt, toName, children }: { unlockAt?: st
 
   useEffect(() => {
     if (!valid || unlocked) return;
-    const remaining = target - Date.now();
-    if (remaining <= 0) {
-      setUnlocked(true);
-      return;
-    }
-    const id = window.setTimeout(() => setUnlocked(true), Math.min(remaining, 2_147_000_000));
+    let id = 0;
+    const schedule = () => {
+      const remaining = target - Date.now();
+      if (remaining <= 0) {
+        setUnlocked(true);
+        return;
+      }
+      id = window.setTimeout(schedule, Math.min(remaining, 60_000));
+    };
+    schedule();
     return () => window.clearTimeout(id);
   }, [valid, target, unlocked]);
 

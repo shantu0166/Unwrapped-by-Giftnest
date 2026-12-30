@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { expiryLabel, featureAllowed, formatPrice, getPlan, planAllowsTheme, planFeatures, plans, type PlanId } from "@/lib/plans";
 import { MOODS, MOOD_LABELS, type MoodId, type TimelineItem } from "@/lib/extras-types";
+import { trackClient } from "@/lib/visitor";
 import type { Template } from "@/config/templates";
 import TemplateArt from "./TemplateArt";
 import { Button } from "./ui/Button";
@@ -70,6 +71,10 @@ export default function Customise({ t }: { t: Template }) {
       );
     } catch {
       /* extras are optional */
+    }
+    void trackClient("created", { giftId: slug, occasion: "newyear", meta: { plan: f.plan, template: t.id } });
+    if (selectedPlan.price > 0) {
+      void trackClient("plan_purchased", { giftId: slug, occasion: "newyear", meta: { plan: f.plan, amount: selectedPlan.price } });
     }
     router.push(`/success/${slug}`);
   };

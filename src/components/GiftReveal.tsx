@@ -4,6 +4,7 @@ import type { Template } from "@/config/templates";
 import type { Occasion } from "@/config/themes";
 import type { TimelineItem } from "@/lib/extras-types";
 import type { SoundName } from "@/lib/sound";
+import { trackClient } from "@/lib/visitor";
 import Fortune from "./Fortune";
 import GiftReactions from "./GiftReactions";
 import GiftBox from "./motion/GiftBox";
@@ -35,7 +36,14 @@ export default function GiftReveal({
   return (
     <>
       <p className="mt-3 text-muted">{open ? "Scratch the message, flip a fortune, then send a little something back." : "Tap the box to untie the ribbon. Turn your sound on."}</p>
-      <GiftBox occasion={occasion} moodSound={moodSound} onOpen={() => setOpen(true)}>
+      <GiftBox
+        occasion={occasion}
+        moodSound={moodSound}
+        onOpen={() => {
+          setOpen(true);
+          void trackClient("opened", { giftId: slug, occasion, meta: { mood: occasion }, onceKey: `giftnest:opened:${slug}` });
+        }}
+      >
         <div className="mx-auto w-full max-w-sm break-words">
           <div className="tilt-l">
             <Tilt>

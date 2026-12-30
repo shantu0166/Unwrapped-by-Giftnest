@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import type { Template } from "@/config/templates";
+import { trackClient } from "@/lib/visitor";
 
 async function imageUrl(node: HTMLElement) {
   const { toPng } = await import("html-to-image");
@@ -24,6 +25,7 @@ export default function ShareCard({ slug, art, branded }: { slug: string; art: T
       a.download = `giftnest-${slug}.png`;
       a.click();
       setMsg("Image saved. Share it on WhatsApp or Instagram.");
+      void trackClient("shared", { giftId: slug, meta: { channel: "story_image" } });
     } catch {
       setMsg("Couldn't create the image. Try a screenshot instead.");
     } finally {
@@ -50,6 +52,7 @@ export default function ShareCard({ slug, art, branded }: { slug: string; art: T
         a.click();
         setMsg("Image saved. Share it on WhatsApp or Instagram.");
       }
+      void trackClient("shared", { giftId: slug, meta: { channel: "story_image" } });
     } catch (e) {
       if ((e as Error).name !== "AbortError") setMsg("Couldn't share right now. Try saving the image.");
     } finally {

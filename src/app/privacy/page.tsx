@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Reveal from "@/components/Reveal";
 import { Section } from "@/components/ui/Card";
 import { contactEmail } from "@/config/site";
@@ -15,6 +16,13 @@ export default function Privacy() {
             <p>GiftNest saves the names and message you type, the design you choose and the time you made the gift, so the link can open it.</p>
             <p>Anyone who has a gift&apos;s link can open it, so share it only with the person it&apos;s for. Don&apos;t include passwords, ID numbers or other private details.</p>
             <p>Gifts stop opening after 90 days. Our database is hosted by Supabase and our website by Vercel, which may log technical details such as your IP address.</p>
+            <p>
+              For GiftNest Wrapped, we keep a random visitor ID in your browser and save anonymous activity events (gift created, opened, shared, reactions and plan purchased) with the date, occasion and gift ID. We use them only to build your Wrapped recap and never sell them.
+            </p>
+            <p>
+              You can erase your Wrapped activity whenever you like using &ldquo;Delete my data&rdquo; on the{" "}
+              <Link href="/wrapped" className="font-semibold text-accent underline decoration-dashed underline-offset-4">Wrapped page</Link>. Your gifts are not affected.
+            </p>
             <p>To have a gift deleted, email <a className="font-semibold text-accent underline decoration-dashed underline-offset-4" href={`mailto:${contactEmail}`}>{contactEmail}</a> with its link.</p>
           </div>
         </Reveal>

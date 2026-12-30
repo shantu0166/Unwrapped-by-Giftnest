@@ -2,6 +2,7 @@ import { limited, readJson } from "@/lib/guard";
 import { isReaction } from "@/lib/extras-types";
 import { addReaction, getReactions } from "@/lib/extras";
 import { getGift } from "@/lib/store";
+import { track, validUserId } from "@/lib/track";
 
 const fail = (error: string, status = 400) => Response.json({ error }, { status });
 const SLUG = /^[A-Za-z0-9_-]{10,64}$/;
@@ -29,5 +30,6 @@ export async function POST(req: Request) {
 
   const ok = await addReaction(slug, b.reaction);
   if (!ok) return fail("Couldn't save that reaction right now.", 503);
+  if (validUserId(b.userId)) await track(b.userId, "reaction", { giftId: slug, meta: { reaction: b.reaction } });
   return Response.json({ ok: true, counts: await getReactions(slug) });
 }

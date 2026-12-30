@@ -20,7 +20,7 @@ export default async function Preview({ params }: { params: Promise<{ id: string
           <Reveal className="relative z-10">
             <span className="stamp">preview · 0{templates.indexOf(t) + 1}</span>
             <h1 className="mt-5 text-5xl sm:text-6xl md:text-7xl">{t.name}</h1>
-            <p className="mt-4 max-w-sm text-lg leading-relaxed text-muted">{t.note}. Tap the box to untie the ribbon and see exactly what they'll get.</p>
+            <p className="mt-4 max-w-sm text-lg leading-relaxed text-muted">{t.note}. Tap the box to untie the ribbon and see exactly what they&apos;ll get.</p>
             <p className="mt-4 max-w-sm text-sm text-muted">Nothing is sent yet — this is just the dry run.</p>
             <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
               <ButtonLink href={`/create/${t.id}`}>Personalise this design</ButtonLink>
