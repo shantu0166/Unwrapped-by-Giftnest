@@ -1,5 +1,5 @@
 "use client";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { playSound } from "@/lib/sound";
 import { stormConfetti } from "@/lib/celebrate";
@@ -26,6 +26,7 @@ export default function EasterEggs() {
   }, [reduce]);
 
   useEffect(() => {
+    if (reduce) return;
     reset();
     const events: (keyof WindowEventMap)[] = ["pointerdown", "keydown", "touchstart"];
     let lastMove = 0;
@@ -63,12 +64,12 @@ export default function EasterEggs() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("giftnest:confetti-storm", onStorm as EventListener);
     };
-  }, [reset, storm]);
+  }, [reduce, reset, storm]);
 
   return (
     <AnimatePresence>
       {idleGift && (
-        <motion.button
+        <m.button
           type="button"
           aria-label="A little surprise gift"
           onClick={() => {
@@ -90,7 +91,7 @@ export default function EasterEggs() {
             <span className="absolute left-1/2 top-0 h-3 w-4 -translate-x-[115%] rounded-full border-2 border-accent" />
             <span className="absolute left-1/2 top-0 h-3 w-4 translate-x-[15%] rounded-full border-2 border-accent" />
           </span>
-        </motion.button>
+        </m.button>
       )}
     </AnimatePresence>
   );

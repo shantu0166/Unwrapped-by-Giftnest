@@ -1,5 +1,5 @@
 "use client";
-import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { m, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import type { PointerEvent, ReactNode } from "react";
 
 export default function Magnetic({
@@ -21,25 +21,27 @@ export default function Magnetic({
 
   const move = (e: PointerEvent<HTMLDivElement>) => {
     if (reduce || e.pointerType !== "mouse") return;
+    e.currentTarget.style.willChange = "transform";
     const r = e.currentTarget.getBoundingClientRect();
     x.set(Math.max(-max, Math.min(max, (e.clientX - (r.left + r.width / 2)) * strength)));
     y.set(Math.max(-max, Math.min(max, (e.clientY - (r.top + r.height / 2)) * strength)));
   };
-  const leave = () => {
+  const leave = (e: PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.style.willChange = "";
     x.set(0);
     y.set(0);
   };
 
   return (
-    <motion.div
+    <m.div
       onPointerMove={move}
       onPointerLeave={leave}
       whileTap={reduce ? undefined : { scale: 0.97 }}
       transition={{ type: "spring", stiffness: 320, damping: 20, mass: 0.6 }}
       style={reduce ? undefined : { x: sx, y: sy }}
-      className={`will-change-transform ${className}`}
+      className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

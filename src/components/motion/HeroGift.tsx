@@ -1,5 +1,5 @@
 "use client";
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
+import { m, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { useEffect, useRef, type ReactNode } from "react";
 
 export default function HeroGift({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -17,29 +17,37 @@ export default function HeroGift({ children, className = "" }: { children: React
   useEffect(() => {
     if (reduce) return;
     if (!window.matchMedia("(pointer: fine)").matches) return;
+    const el = ref.current;
+    if (!el) return;
+    let onScreen = false;
+    const io = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+    }, { rootMargin: "200px 0px" });
+    io.observe(el);
     const onMove = (e: PointerEvent) => {
       if (e.pointerType && e.pointerType !== "mouse") return;
-      const el = ref.current;
-      if (!el) return;
+      if (!onScreen) return;
       const r = el.getBoundingClientRect();
-      if (r.bottom < -200 || r.top > window.innerHeight + 200) return;
       const cx = r.left + r.width / 2;
       const cy = r.top + r.height / 2;
       mx.set(Math.max(-1, Math.min(1, (e.clientX - cx) / (window.innerWidth * 0.42))));
       my.set(Math.max(-1, Math.min(1, (e.clientY - cy) / (window.innerHeight * 0.42))));
     };
     window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
+    return () => {
+      io.disconnect();
+      window.removeEventListener("pointermove", onMove);
+    };
   }, [mx, my, reduce]);
 
   return (
     <div ref={ref} className={`relative [perspective:1200px] ${className}`}>
-      <motion.div
+      <m.div
         style={reduce ? undefined : { rotateX, rotateY, x: px, y: py, transformStyle: "preserve-3d" }}
-        className="relative will-change-transform"
+        className="relative"
       >
         <div className={reduce ? "" : "float-y"}>{children}</div>
-      </motion.div>
+      </m.div>
     </div>
   );
 }

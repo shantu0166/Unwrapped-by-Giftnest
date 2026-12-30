@@ -16,6 +16,7 @@ export default function Tilt({
 
   const set = (el: HTMLElement, x: number, y: number, active: boolean) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.style.willChange = active ? "transform" : "";
     el.style.transform = active
       ? `perspective(900px) rotateY(${x * max}deg) rotateX(${-y * max}deg) translateY(-4px)`
       : "perspective(900px) rotateY(0deg) rotateX(0deg)";
@@ -36,7 +37,7 @@ export default function Tilt({
     <div
       onPointerMove={move}
       onPointerLeave={(e) => set(e.currentTarget, 0, 0, false)}
-      className={`relative transition-transform duration-300 ease-out will-change-transform [transform-style:preserve-3d] motion-reduce:!transform-none ${className}`}
+      className={`relative transition-transform duration-300 ease-out [transform-style:preserve-3d] motion-reduce:!transform-none ${className}`}
     >
       {children}
       {glare && (

@@ -32,13 +32,27 @@ export default function ProximityHeading({
     let raf = 0;
     const R = 150;
 
+    const clear = () => {
+      for (const el of nodes) {
+        el.style.transform = "";
+        el.style.color = "";
+      }
+    };
+
     const update = () => {
       raf = 0;
       if (!pointer.active) {
-        for (const el of nodes) {
-          el.style.transform = "";
-          el.style.color = "";
-        }
+        clear();
+        return;
+      }
+      const bounds = root.getBoundingClientRect();
+      if (
+        pointer.x < bounds.left - R ||
+        pointer.x > bounds.right + R ||
+        pointer.y < bounds.top - R ||
+        pointer.y > bounds.bottom + R
+      ) {
+        clear();
         return;
       }
       for (const el of nodes) {
@@ -103,7 +117,7 @@ export default function ProximityHeading({
                         <span
                           data-pchar={i}
                           data-accent={accented ? "1" : undefined}
-                          className="char-in inline-block will-change-transform"
+                          className="char-in inline-block"
                           style={{ animationDelay: `${Math.min(i * 30, 900)}ms` }}
                         >
                           {ch}

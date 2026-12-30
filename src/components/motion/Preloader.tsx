@@ -1,5 +1,5 @@
 "use client";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { playSound } from "@/lib/sound";
 
@@ -31,9 +31,9 @@ export default function Preloader() {
   }, [show]);
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={() => window.dispatchEvent(new Event("giftnest:preloader-done"))}>
       {show && (
-        <motion.div
+        <m.div
           key="preloader"
           aria-hidden
           className="fixed inset-0 z-[100] grid place-items-center overflow-hidden bg-bg"
@@ -41,7 +41,7 @@ export default function Preloader() {
           transition={{ duration: 0.55, ease: [0.7, 0, 0.2, 1] }}
         >
           <div className="dotted-paper absolute inset-0 opacity-50" />
-          <motion.div
+          <m.div
             aria-hidden
             className="absolute -bottom-40 left-1/2 h-[26rem] w-[26rem] -translate-x-1/2 rounded-full bg-accent2/35 blur-2xl"
             initial={{ scale: 0 }}
@@ -49,7 +49,7 @@ export default function Preloader() {
             transition={{ duration: 1.2, ease: EASE }}
           />
 
-          <motion.div
+          <m.div
             aria-hidden
             className="absolute inset-x-0 top-1/2 h-16 -translate-y-1/2 bg-accent shadow-[0_10px_28px_rgb(27_26_23_/_0.18)] sm:h-20"
             initial={{ x: "-110%" }}
@@ -58,8 +58,8 @@ export default function Preloader() {
           >
             <span className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 bg-accent2/90" />
             <span className="absolute inset-x-0 top-1/2 h-[10px] -translate-y-1/2 bg-accent2/25" />
-          </motion.div>
-          <motion.div
+          </m.div>
+          <m.div
             aria-hidden
             className="absolute inset-y-0 left-1/2 w-16 -translate-x-1/2 bg-accent shadow-[10px_0_28px_rgb(27_26_23_/_0.18)] sm:w-20"
             initial={{ y: "-110%" }}
@@ -68,22 +68,22 @@ export default function Preloader() {
           >
             <span className="absolute inset-y-0 left-1/2 w-[3px] -translate-x-1/2 bg-accent2/90" />
             <span className="absolute inset-y-0 left-1/2 w-[10px] -translate-x-1/2 bg-accent2/25" />
-          </motion.div>
+          </m.div>
 
-          <motion.div
+          <m.div
             className="relative grid justify-items-center gap-3"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: [0, 1, 1, 0], y: [10, 0, 0, -8] }}
             transition={{ duration: 1.7, times: [0, 0.22, 0.72, 1], ease: EASE }}
           >
             <svg viewBox="0 0 220 150" className="h-36 w-56 overflow-visible">
-              <motion.g
+              <m.g
                 initial={{ scale: 0.4, rotate: -8, opacity: 0 }}
                 animate={{ scale: [0.4, 1, 1, 1.15], rotate: [-8, 0, 0, 18], opacity: [0, 1, 1, 0] }}
                 transition={{ duration: 1.6, times: [0, 0.28, 0.64, 1], ease: EASE }}
                 style={{ transformOrigin: "110px 70px" }}
               >
-                <motion.path
+                <m.path
                   d="M110 70 C 76 58, 58 22, 84 16 C 108 11, 116 48, 110 70 Z"
                   fill="#FFB627"
                   fillOpacity=".26"
@@ -95,7 +95,7 @@ export default function Preloader() {
                   transition={{ duration: 1.5, times: [0, 0.35, 0.64, 1], ease: EASE }}
                   style={{ transformOrigin: "110px 70px" }}
                 />
-                <motion.path
+                <m.path
                   d="M110 70 C 144 58, 162 22, 136 16 C 112 11, 104 48, 110 70 Z"
                   fill="#FFB627"
                   fillOpacity=".26"
@@ -110,12 +110,12 @@ export default function Preloader() {
                 <path d="M110 72 C 100 92, 86 102, 66 108" stroke="#FF4B3E" strokeWidth="7" strokeLinecap="round" fill="none" />
                 <path d="M110 72 C 120 92, 134 102, 154 108" stroke="#FFB627" strokeWidth="7" strokeLinecap="round" fill="none" />
                 <circle cx="110" cy="70" r="11" fill="#FF4B3E" stroke="#1B1A17" strokeOpacity=".15" />
-              </motion.g>
+              </m.g>
             </svg>
             <p className="font-display text-2xl font-semibold">GiftNest</p>
             <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-muted">wrapping your screen…</p>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

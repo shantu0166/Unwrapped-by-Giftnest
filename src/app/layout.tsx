@@ -2,9 +2,11 @@ import Link from "next/link";
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
 import BrandLink from "@/components/BrandLink";
+import MotionProvider from "@/components/MotionProvider";
 import SiteEffects from "@/components/SiteEffects";
 import SoundToggle from "@/components/SoundToggle";
 import ThemeScope from "@/components/ThemeScope";
+import BackgroundFX from "@/components/motion/BackgroundFX";
 import Preloader from "@/components/motion/Preloader";
 import RibbonScroll from "@/components/motion/RibbonScroll";
 import SmoothScroll from "@/components/motion/SmoothScroll";
@@ -34,6 +36,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-IN" className={`${sans.variable} ${fraunces.variable}`}>
       <body className="font-sans">
+        <MotionProvider>
+          <BackgroundFX />
         <SmoothScroll />
         <Preloader />
         <SiteEffects />
@@ -72,6 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </footer>
         </ThemeScope>
+        </MotionProvider>
       </body>
     </html>
   );

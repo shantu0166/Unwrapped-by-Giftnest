@@ -6,11 +6,16 @@ import TemplateArt from "@/components/TemplateArt";
 import { ButtonLink } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Card";
 import { templates } from "@/config/templates";
+import { getPlan, planAllowsTheme, planForTheme } from "@/lib/plans";
 
 export default async function Preview({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const t = templates.find((x) => x.id === id);
   if (!t) notFound();
+  const freePlan = getPlan("free");
+  const lockedOnFree = Boolean(freePlan && !planAllowsTheme(freePlan, t.id));
+  const unlockPlan = lockedOnFree ? planForTheme(t.id) : undefined;
+  const freeNames = freePlan ? templates.filter((x) => planAllowsTheme(freePlan, x.id)).map((x) => x.name) : [];
   return (
     <main className="relative overflow-x-clip">
       <span aria-hidden className="pointer-events-none absolute right-[-8rem] top-10 -z-10 size-[26rem] rounded-full border-[34px] border-soft/60" />
@@ -22,8 +27,15 @@ export default async function Preview({ params }: { params: Promise<{ id: string
             <h1 className="mt-5 text-5xl sm:text-6xl md:text-7xl">{t.name}</h1>
             <p className="mt-4 max-w-sm text-lg leading-relaxed text-muted">{t.note}. Tap the box to untie the ribbon and see exactly what they&apos;ll get.</p>
             <p className="mt-4 max-w-sm text-sm text-muted">Nothing is sent yet — this is just the dry run.</p>
+            {lockedOnFree && unlockPlan && (
+              <p className="mt-4 max-w-sm rounded-[0.9rem] border border-accent/40 bg-accent/10 px-3 py-2.5 text-sm leading-relaxed text-accent">
+                <strong className="font-semibold">{t.name} is a {unlockPlan.name} design.</strong> It isn&apos;t included on Free. Free includes {freeNames.join(", ")}. Choose {unlockPlan.name} to send this one.
+              </p>
+            )}
             <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
-              <ButtonLink href={`/create/${t.id}`}>Personalise this design</ButtonLink>
+              <ButtonLink href={lockedOnFree && unlockPlan ? `/create/${t.id}?plan=${unlockPlan.id}` : `/create/${t.id}`}>
+                {lockedOnFree && unlockPlan ? `Unlock ${t.name} with ${unlockPlan.name}` : "Personalise this design"}
+              </ButtonLink>
               <ButtonLink variant="outline" href="/occasions/newyear">See other designs</ButtonLink>
             </div>
           </Reveal>

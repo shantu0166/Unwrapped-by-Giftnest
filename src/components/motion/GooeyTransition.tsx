@@ -1,5 +1,5 @@
 "use client";
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -88,13 +88,13 @@ export default function GooeyTransition() {
   if (reduce || phase === "idle") return null;
 
   return (
-    <motion.div aria-hidden className="pointer-events-none fixed inset-0 z-[95] overflow-hidden" initial="hidden" animate={phase}>
-      <motion.div className="absolute inset-[-6%] bg-accent2" variants={gold} transition={{ duration: 0.64, ease: EASE, delay: 0.05 }} />
-      <motion.div className="absolute inset-[-6%] bg-accent" variants={coral} transition={{ duration: 0.62, ease: EASE }} />
-      <motion.div className="absolute inset-0 bg-accent" variants={veil} />
-      <motion.div className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center" variants={{ hidden: { opacity: 0, scale: 0.9 }, cover: { opacity: 1, scale: 1, transition: { delay: 0.34 } }, reveal: { opacity: 0, transition: { duration: 0.2 } } }}>
+    <m.div aria-hidden className="pointer-events-none fixed inset-0 z-[95] overflow-hidden" initial="hidden" animate={phase}>
+      <m.div className="absolute inset-[-6%] bg-accent2" variants={gold} transition={{ duration: 0.64, ease: EASE, delay: 0.05 }} />
+      <m.div className="absolute inset-[-6%] bg-accent" variants={coral} transition={{ duration: 0.62, ease: EASE }} />
+      <m.div className="absolute inset-0 bg-accent" variants={veil} />
+      <m.div className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center" variants={{ hidden: { opacity: 0, scale: 0.9 }, cover: { opacity: 1, scale: 1, transition: { delay: 0.34 } }, reveal: { opacity: 0, transition: { duration: 0.2 } } }}>
         <span className="font-display text-2xl font-semibold text-onaccent">GiftNest</span>
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 }

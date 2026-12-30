@@ -1,5 +1,5 @@
 "use client";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { m, useReducedMotion, type Variants } from "framer-motion";
 import type { ReactNode } from "react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -43,7 +43,7 @@ export default function Reveal({
 
   const isSeal = variant === "seal";
   return (
-    <motion.div
+    <m.div
       className={className}
       variants={variants[variant] ?? variants.rise}
       initial="hidden"
@@ -56,6 +56,6 @@ export default function Reveal({
       }
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

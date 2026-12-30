@@ -127,8 +127,17 @@ export function getPlan(id: unknown) {
   return typeof id === "string" ? plans.find((p) => p.id === id) : undefined;
 }
 
+export function includedThemeIds(plan: Plan): "all" | readonly string[] {
+  return plan.limits.themes === "all" ? "all" : (basicThemeIds as readonly string[]);
+}
+
 export function planAllowsTheme(plan: Plan, templateId: string) {
-  return plan.limits.themes === "all" || (basicThemeIds as readonly string[]).includes(templateId);
+  const included = includedThemeIds(plan);
+  return included === "all" || included.includes(templateId);
+}
+
+export function planForTheme(templateId: string) {
+  return plans.find((p) => planAllowsTheme(p, templateId));
 }
 
 export function featureAllowed(plan: Plan, key: PlanFeatureKey) {

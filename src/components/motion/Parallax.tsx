@@ -41,18 +41,20 @@ export default function Parallax({
     io.observe(el);
     window.addEventListener("scroll", request, { passive: true });
     window.addEventListener("resize", request);
+    document.addEventListener("visibilitychange", request);
 
     return () => {
       io.disconnect();
       window.removeEventListener("scroll", request);
       window.removeEventListener("resize", request);
+      document.removeEventListener("visibilitychange", request);
       cancelAnimationFrame(raf);
       el.style.transform = "";
     };
   }, [speed]);
 
   return (
-    <div ref={ref} className={`will-change-transform ${className}`}>
+    <div ref={ref} className={className}>
       {children}
     </div>
   );

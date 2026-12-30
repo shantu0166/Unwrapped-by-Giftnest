@@ -15,6 +15,7 @@ export default function SoundToggle() {
     window.addEventListener("keydown", unlock, { once: true });
     let last = 0;
     const onOver = (e: Event) => {
+      if (!getSoundEnabled()) return;
       const el = (e.target as Element | null)?.closest?.(".paper-card,.liquid-card");
       if (!el) return;
       const related = (e as MouseEvent).relatedTarget as Node | null;

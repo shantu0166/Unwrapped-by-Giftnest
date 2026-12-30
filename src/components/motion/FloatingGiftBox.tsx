@@ -1,5 +1,5 @@
 "use client";
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import Parallax from "./Parallax";
 
 export default function FloatingGiftBox({
@@ -21,7 +21,7 @@ export default function FloatingGiftBox({
 
   return (
     <Parallax speed={speed} className={`pointer-events-none absolute hidden select-none sm:block ${className}`}>
-      <motion.div
+      <m.div
         aria-hidden
         initial={reduce ? false : { opacity: 0, y: 24, rotate: rotate - 6, scale: scale * 0.86 }}
         animate={{ opacity: 1, y: 0, rotate, scale }}
@@ -45,7 +45,7 @@ export default function FloatingGiftBox({
           </span>
         </div>
         {label && <span className="stamp stamp-flat mt-4 block w-max -rotate-2 bg-bg/80 text-[9px]">{label}</span>}
-      </motion.div>
+      </m.div>
     </Parallax>
   );
 }

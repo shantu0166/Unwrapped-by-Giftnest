@@ -1,5 +1,5 @@
 "use client";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MOOD_LABELS, type MoodId } from "@/lib/extras-types";
 import { trackClient, clearVisitorId, getVisitorId } from "@/lib/visitor";
@@ -334,7 +334,7 @@ export default function WrappedExperience({ year, preview = "" }: { year: number
               <span>{slide.eyebrow}</span>
             </div>
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div
+              <m.div
                 key={safeIndex + slide.title}
                 initial={reduce ? false : { opacity: 0, y: 18, rotate: 0.6 }}
                 animate={{ opacity: 1, y: 0, rotate: 0 }}
@@ -363,7 +363,7 @@ export default function WrappedExperience({ year, preview = "" }: { year: number
                     ))}
                   </div>
                 )}
-              </motion.div>
+              </m.div>
             </AnimatePresence>
             <div className="relative flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
               <span>{slide.footer ?? "Unwrapped with love"}</span>

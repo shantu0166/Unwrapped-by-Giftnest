@@ -1,5 +1,5 @@
 "use client";
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import type { Theme } from "@/config/themes";
 
 const shapes = {
@@ -31,7 +31,7 @@ export default function Confetti({
         const w = shape === "dot" ? 8 + (i % 2) * 4 : shape === "petal" ? 9 + (i % 3) * 2 : 7 + (i % 3) * 2;
         const h = shape === "dot" ? w : shape === "petal" ? 16 : 16 + (i % 3) * 5;
         return (
-          <motion.span
+          <m.span
             key={i}
             className={`absolute left-1/2 top-1/2 ${shapes[shape]}`}
             style={{ width: w, height: h, background: colors[i % colors.length], border: "1px solid rgb(27 26 23 / .08)" }}

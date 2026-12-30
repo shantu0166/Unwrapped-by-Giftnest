@@ -1,8 +1,9 @@
 "use client";
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { expiryLabel, featureAllowed, formatPrice, getPlan, planAllowsTheme, planFeatures, plans, type PlanId } from "@/lib/plans";
+import { expiryLabel, featureAllowed, formatPrice, getPlan, planAllowsTheme, planFeatures, planForTheme, plans, type PlanId } from "@/lib/plans";
 import { MOODS, MOOD_LABELS, type MoodId, type TimelineItem } from "@/lib/extras-types";
 import { trackClient } from "@/lib/visitor";
 import type { Template } from "@/config/templates";
@@ -49,10 +50,15 @@ function CheckIcon({ className = "size-4" }: { className?: string }) {
   );
 }
 
-export default function Customise({ t }: { t: Template }) {
+export default function Customise({ t, initialPlan }: { t: Template; initialPlan?: string }) {
   const router = useRouter();
   const reduce = useReducedMotion();
-  const [f, setF] = useState<{ to: string; from: string; message: string; plan: PlanId }>({ to: "", from: "", message: t.message as string, plan: "free" });
+  const [f, setF] = useState<{ to: string; from: string; message: string; plan: PlanId }>(() => ({
+    to: "",
+    from: "",
+    message: t.message as string,
+    plan: getPlan(initialPlan)?.id ?? "free",
+  }));
   const [mood, setMood] = useState<MoodId | "">("");
   const [unlockAt, setUnlockAt] = useState("");
   const [timeline, setTimeline] = useState<TimelineItem[]>([]);
@@ -84,7 +90,7 @@ export default function Customise({ t }: { t: Template }) {
 
   const selectedPlan = getPlan(f.plan) ?? plans[0];
   const templateAllowed = planAllowsTheme(selectedPlan, t.id);
-  const upgradeForTemplate = plans.find((p) => planAllowsTheme(p, t.id));
+  const upgradeForTemplate = planForTheme(t.id);
   const steps = ["Design", "Details", "Wrap"] as const;
   const detailsDone = Boolean(f.to.trim() && f.from.trim() && f.message.trim());
   const currentStep = detailsDone ? 2 : 1;
@@ -118,7 +124,7 @@ export default function Customise({ t }: { t: Template }) {
       <div className="relative mx-auto w-full max-w-sm md:sticky md:top-24">
         <span aria-hidden className="tape -top-3 left-6 -rotate-6" />
         <span aria-hidden className="tape tape-soft -top-3 right-6 rotate-6" />
-        <motion.div
+        <m.div
           key={f.plan}
           initial={reduce ? false : { scale: 0.965, rotate: -1.6, opacity: 0.72 }}
           animate={{ scale: 1, rotate: 0, opacity: 1 }}
@@ -126,7 +132,7 @@ export default function Customise({ t }: { t: Template }) {
           className="tilt-l relative will-change-transform"
         >
           <TemplateArt t={shown as unknown as Template} />
-        </motion.div>
+        </m.div>
         <p className="mt-5 text-center text-xs font-bold uppercase tracking-[0.2em] text-muted">live preview</p>
       </div>
       <form onSubmit={submit} className="grid content-start gap-5 rounded-paper border border-fg/10 bg-surface/70 p-6 shadow-paper sm:p-8">
@@ -137,7 +143,7 @@ export default function Customise({ t }: { t: Template }) {
         </div>
         <ol aria-label="Progress" className="relative grid grid-cols-3 gap-2">
           <span aria-hidden className="absolute left-[16.66%] right-[16.66%] top-[0.95rem] h-[2px] bg-fg/10" />
-          <motion.span
+          <m.span
             aria-hidden
             className="absolute left-[16.66%] top-[0.95rem] h-[2px] origin-left bg-accent"
             initial={false}
@@ -150,13 +156,13 @@ export default function Customise({ t }: { t: Template }) {
             const active = i === currentStep;
             return (
               <li key={s} className="relative z-10 flex flex-col items-center gap-1.5 text-center">
-                <motion.span
+                <m.span
                   animate={reduce ? undefined : active ? { scale: [1, 1.12, 1] } : { scale: 1 }}
                   transition={reduce ? undefined : active ? { duration: 1.8, repeat: Infinity, ease: "easeInOut" } : { type: "spring", stiffness: 260, damping: 18 }}
                   className={`grid size-[1.9rem] place-items-center rounded-full border-2 text-[11px] font-bold transition-colors duration-300 ${done ? "border-accent bg-accent text-onaccent" : active ? "border-accent bg-surface text-accent" : "border-fg/20 bg-surface text-muted"}`}
                 >
                   {done ? <CheckIcon className="size-3.5" /> : i + 1}
-                </motion.span>
+                </m.span>
                 <span className={`text-[10px] font-bold uppercase tracking-[0.14em] transition-colors duration-300 ${active ? "text-accent" : "text-muted"}`}>{s}</span>
               </li>
             );
@@ -264,16 +270,30 @@ export default function Customise({ t }: { t: Template }) {
             })}
           </ul>
           {!templateAllowed && upgradeForTemplate && (
-            <p role="alert" className="mt-3 flex items-start gap-2 rounded-lg border border-accent/40 bg-accent/10 px-3 py-2 text-xs text-accent">
-              <LockIcon className="mt-0.5 size-3.5 shrink-0" />
-              <span>{t.name} needs the {upgradeForTemplate.name} plan. Pick a basic design or choose {upgradeForTemplate.name} above.</span>
-            </p>
+            <div role="alert" className="mt-3 flex flex-col gap-2.5 rounded-lg border border-accent/40 bg-accent/10 px-3 py-2.5 text-xs leading-relaxed text-accent sm:flex-row sm:items-center sm:justify-between">
+              <span className="flex items-start gap-2">
+                <LockIcon className="mt-0.5 size-3.5 shrink-0" />
+                <span>
+                  <strong className="font-semibold">{t.name} is a {upgradeForTemplate.name} design and isn&apos;t included on Free.</strong> Switch to {upgradeForTemplate.name} below to send it, or{" "}
+                  <Link href="/occasions/newyear" className="font-semibold underline decoration-dashed underline-offset-4">
+                    pick a Free design
+                  </Link>.
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setF({ ...f, plan: upgradeForTemplate.id })}
+                className="shrink-0 rounded-[0.7rem] border-2 border-accent bg-accent px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-onaccent transition-transform hover:-translate-y-0.5"
+              >
+                Switch to {upgradeForTemplate.name} · {formatPrice(upgradeForTemplate.price)}
+              </button>
+            </div>
           )}
         </div>
 
         {error && <p role="alert" className="rounded-lg border border-accent/40 bg-accent/10 px-3 py-2 text-sm text-accent">{error}</p>}
         <Button disabled={busy || !templateAllowed} className="mt-1 w-full sm:w-auto sm:justify-self-start">
-          {busy ? "Please wait" : selectedPlan.price === 0 ? "Wrap my gift" : "Continue to payment"}
+          {busy ? "Please wait" : !templateAllowed && upgradeForTemplate ? `Switch to ${upgradeForTemplate.name} to continue` : selectedPlan.price === 0 ? "Wrap my gift" : "Continue to payment"}
         </Button>
       </form>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
 
 const GiftCursor = dynamic(() => import("./GiftCursor"), { ssr: false });
 const SparkleTrail = dynamic(() => import("./SparkleTrail"), { ssr: false });
@@ -9,6 +10,35 @@ const GooeyTransition = dynamic(() => import("./motion/GooeyTransition"), { ssr:
 const ScrollFX = dynamic(() => import("./motion/ScrollFX"), { ssr: false });
 
 export default function SiteEffects() {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let seen = false;
+    try {
+      seen = Boolean(sessionStorage.getItem("unwrap:seen"));
+    } catch {
+      seen = false;
+    }
+    if (reduced || seen) {
+      setReady(true);
+      return;
+    }
+    let timer = 0;
+    const start = () => {
+      window.clearTimeout(timer);
+      setReady(true);
+    };
+    window.addEventListener("giftnest:preloader-done", start, { once: true });
+    timer = window.setTimeout(start, 3200);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("giftnest:preloader-done", start);
+    };
+  }, []);
+
+  if (!ready) return null;
+
   return (
     <>
       <GooeyTransition />

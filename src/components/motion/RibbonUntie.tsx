@@ -1,5 +1,5 @@
 "use client";
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -10,7 +10,7 @@ export default function RibbonUntie({ className = "" }: { className?: string }) 
   return (
     <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center ${className}`}>
       <svg viewBox="0 0 220 120" className="h-28 w-56 overflow-visible sm:h-32 sm:w-64" fill="none">
-        <motion.path
+        <m.path
           d="M110 52 C 82 18, 34 16, 42 48 C 48 70, 86 64, 110 52"
           stroke="rgb(var(--accent))"
           strokeWidth="10"
@@ -20,7 +20,7 @@ export default function RibbonUntie({ className = "" }: { className?: string }) 
           transition={{ duration: 2.4, times: [0, 0.16, 0.42, 0.72, 1], ease: EASE, delay: 0.55 }}
           style={{ transformOrigin: "110px 52px" }}
         />
-        <motion.path
+        <m.path
           d="M110 52 C 138 18, 186 16, 178 48 C 172 70, 134 64, 110 52"
           stroke="rgb(var(--accent))"
           strokeWidth="10"
@@ -30,7 +30,7 @@ export default function RibbonUntie({ className = "" }: { className?: string }) 
           transition={{ duration: 2.4, times: [0, 0.16, 0.42, 0.72, 1], ease: EASE, delay: 0.55 }}
           style={{ transformOrigin: "110px 52px" }}
         />
-        <motion.path
+        <m.path
           d="M108 52 C 96 74, 78 92, 62 108"
           stroke="rgb(var(--accent2))"
           strokeWidth="7"
@@ -40,7 +40,7 @@ export default function RibbonUntie({ className = "" }: { className?: string }) 
           transition={{ duration: 2.1, times: [0, 0.45, 1], ease: EASE, delay: 0.5 }}
           style={{ transformOrigin: "108px 52px" }}
         />
-        <motion.path
+        <m.path
           d="M112 52 C 124 74, 142 92, 158 108"
           stroke="rgb(var(--accent2))"
           strokeWidth="7"
@@ -50,7 +50,7 @@ export default function RibbonUntie({ className = "" }: { className?: string }) 
           transition={{ duration: 2.1, times: [0, 0.45, 1], ease: EASE, delay: 0.5 }}
           style={{ transformOrigin: "112px 52px" }}
         />
-        <motion.circle
+        <m.circle
           cx="110"
           cy="52"
           r="11"

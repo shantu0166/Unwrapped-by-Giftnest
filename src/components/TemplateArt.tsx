@@ -81,7 +81,7 @@ function Art({ id, accent }: { id: Template["id"]; accent: string }) {
 export default function TemplateArt({ t }: { t: Template }) {
   return (
     <div
-      className="relative mx-auto flex aspect-[4/5] w-full max-w-sm flex-col justify-end overflow-hidden rounded-[1.5rem] p-[8%] text-center shadow-paper ring-1 ring-fg/10"
+      className="card-shine relative mx-auto flex aspect-[4/5] w-full max-w-sm flex-col justify-end overflow-hidden rounded-[1.5rem] p-[8%] text-center shadow-paper ring-1 ring-fg/10"
       style={{ background: t.bg, color: t.fg, "--a": t.accent, "--tpl-fg": t.fg, containerType: "inline-size", fontFamily: "var(--font-sans)" } as CSSProperties}
     >
       <span aria-hidden className="absolute right-[-8%] top-[-9%] h-32 w-32 rounded-full border border-fg/10 opacity-60" />

@@ -5,8 +5,15 @@ import Reveal from "@/components/Reveal";
 import { Section } from "@/components/ui/Card";
 import { templates } from "@/config/templates";
 
-export default async function Create({ params }: { params: Promise<{ id: string }> }) {
+export default async function Create({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ plan?: string }>;
+}) {
   const { id } = await params;
+  const { plan } = await searchParams;
   const t = templates.find((x) => x.id === id);
   if (!t) notFound();
   return (
@@ -21,7 +28,7 @@ export default async function Create({ params }: { params: Promise<{ id: string 
           </div>
           <p className="max-w-xs text-sm leading-relaxed text-muted">Names, a note and a plan. The preview on the left keeps up as you type.</p>
         </Reveal>
-        <Reveal delay={120}><Customise t={t} /></Reveal>
+        <Reveal delay={120}><Customise t={t} initialPlan={plan} /></Reveal>
       </Section>
     </main>
   );

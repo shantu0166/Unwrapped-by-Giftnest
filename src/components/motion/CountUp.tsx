@@ -6,8 +6,8 @@ export default function CountUp({ to, from = 0, duration = 1.2, pad = 0 }: { to:
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.6 });
   const reduce = useReducedMotion();
-  const mv = useMotionValue(from);
-  const [value, setValue] = useState(from);
+  const mv = useMotionValue(reduce ? to : from);
+  const [value, setValue] = useState(reduce ? to : from);
 
   useEffect(() => {
     const unsub = mv.on("change", (v) => setValue(Math.round(v)));
@@ -24,5 +24,5 @@ export default function CountUp({ to, from = 0, duration = 1.2, pad = 0 }: { to:
     return () => controls.stop();
   }, [inView, reduce, mv, to, duration]);
 
-  return <span ref={ref} className="tabular-nums">{String(reduce && inView ? to : value).padStart(pad, "0")}</span>;
+  return <span ref={ref} className="tabular-nums">{String(reduce ? to : value).padStart(pad, "0")}</span>;
 }

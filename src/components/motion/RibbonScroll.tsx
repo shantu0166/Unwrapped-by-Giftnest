@@ -1,5 +1,5 @@
 "use client";
-import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import { m, useReducedMotion, useScroll, useSpring } from "framer-motion";
 
 const RIBBON = "M34 0 C 8 80, 58 160, 34 240 S 8 400, 34 480 S 58 560, 34 620";
 
@@ -10,7 +10,7 @@ export default function RibbonScroll() {
 
   return (
     <>
-      <motion.div
+      <m.div
         aria-hidden
         className="fixed inset-x-0 top-0 z-[70] h-[3px] origin-left bg-accent"
         style={{ scaleX: reduce ? 1 : draw }}
@@ -21,7 +21,7 @@ export default function RibbonScroll() {
           {reduce ? (
             <path d={RIBBON} stroke="#FF4B3E" strokeWidth="7" strokeLinecap="round" />
           ) : (
-            <motion.path
+            <m.path
               d={RIBBON}
               stroke="#FF4B3E"
               strokeWidth="7"
@@ -29,7 +29,7 @@ export default function RibbonScroll() {
               style={{ pathLength: draw }}
             />
           )}
-          <motion.path
+          <m.path
             d={RIBBON}
             stroke="#FFB627"
             strokeWidth="2"

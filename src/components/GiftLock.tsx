@@ -1,5 +1,5 @@
 "use client";
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import { useEffect, useState, type ReactNode } from "react";
 import Countdown from "./Countdown";
 
@@ -39,9 +39,9 @@ export default function GiftLock({ unlockAt, toName, children }: { unlockAt?: st
         <Countdown target={target} title="Unlocks in" doneTitle="The wait is over" doneSubtitle="Opening your gift…" celebrate={false} tickSound />
       </div>
       {!reduce && <p className="mt-4 text-xs text-muted">Sealed with a little patience.</p>}
-      <motion.p initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-muted">
+      <m.p initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-muted">
         no peeking
-      </motion.p>
+      </m.p>
     </div>
   );
 }
