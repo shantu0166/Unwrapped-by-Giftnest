@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import GiftLock from "@/components/GiftLock";
 import GiftReveal from "@/components/GiftReveal";
 import Reveal from "@/components/Reveal";
@@ -120,6 +121,14 @@ export default async function GiftPage({ params }: { params: Promise<{ slug: str
             </Reveal>
           </GiftLock>
         </Section>
+        <footer className="pb-10 text-center">
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center rounded-md px-3 text-xs font-bold uppercase tracking-[0.18em] text-muted transition-colors hover:text-accent"
+          >
+            Made with GiftNest
+          </Link>
+        </footer>
       </main>
     </ThemeScope>
   );

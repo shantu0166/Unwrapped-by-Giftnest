@@ -5,6 +5,7 @@ import Countdown from "@/components/Countdown";
 import CountUp from "@/components/motion/CountUp";
 import FloatingGiftBox from "@/components/motion/FloatingGiftBox";
 import GiftBox from "@/components/motion/GiftBox";
+import NewYearBanner from "@/components/NewYearBanner";
 import RibbonUntie from "@/components/motion/RibbonUntie";
 import Parallax from "@/components/motion/Parallax";
 import ProximityHeading from "@/components/motion/ProximityHeading";
@@ -37,6 +38,7 @@ const TemplateGrid = dynamic(() => import("@/components/TemplateGrid"));
 export default function Page() {
   return (
     <main className="relative overflow-x-clip">
+      <NewYearBanner />
       <section className="relative isolate overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
           <Parallax speed={0.14} className="absolute -left-24 top-24">

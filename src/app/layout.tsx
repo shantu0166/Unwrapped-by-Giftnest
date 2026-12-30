@@ -75,6 +75,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <span className="stamp stamp-ink stamp-flat">Unwrapped with love</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-0">
+                    <Link href="/about" className="inline-flex min-h-11 items-center transition-colors hover:text-accent">About</Link>
+                    <Link href="/faq" className="inline-flex min-h-11 items-center transition-colors hover:text-accent">FAQ</Link>
+                    <Link href="/contact" className="inline-flex min-h-11 items-center transition-colors hover:text-accent">Contact</Link>
                     <Link href="/privacy" className="inline-flex min-h-11 items-center transition-colors hover:text-accent">Privacy</Link>
                     <Link href="/terms" className="inline-flex min-h-11 items-center transition-colors hover:text-accent">Terms</Link>
                     <Link href="/refund-policy" className="inline-flex min-h-11 items-center transition-colors hover:text-accent">Refund &amp; Cancellation</Link>
