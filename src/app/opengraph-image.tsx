@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Unwrap by GiftNest — wrap a little joy, send it in a link";
+export const alt = "GiftNest – Gifts, unwrapped with love";
 
 export default function Image() {
   return new ImageResponse(
@@ -16,9 +16,9 @@ export default function Image() {
           <div style={{ position: "absolute", right: 76, top: -50, width: 76, height: 76, borderRadius: 999, border: "12px solid #FF4B3E", background: "#FBF7EF", display: "flex" }} />
         </div>
         <div style={{ display: "flex", flexDirection: "column", padding: "84px 80px", maxWidth: 760 }}>
-          <div style={{ display: "flex", fontSize: 24, letterSpacing: 5, textTransform: "uppercase", color: "#FF4B3E", fontWeight: 700 }}>GIFTNEST PRESENTS</div>
-          <div style={{ display: "flex", fontSize: 168, lineHeight: 0.95, letterSpacing: -6, marginTop: 28 }}>Unwrap</div>
-          <div style={{ display: "flex", fontSize: 40, lineHeight: 1.2, marginTop: 26, color: "#6B6258" }}>Wrap a little joy. Send it in a link.</div>
+          <div style={{ display: "flex", fontSize: 24, letterSpacing: 5, textTransform: "uppercase", color: "#FF4B3E", fontWeight: 700 }}>HAND-WRAPPED DIGITAL GIFTS</div>
+          <div style={{ display: "flex", fontSize: 132, lineHeight: 0.95, letterSpacing: -4, marginTop: 28 }}>GiftNest</div>
+          <div style={{ display: "flex", fontSize: 40, lineHeight: 1.2, marginTop: 26, color: "#6B6258" }}>Unwrapped with love</div>
         </div>
         <div style={{ position: "absolute", left: 80, bottom: 56, display: "flex", gap: 12 }}>
           <div style={{ width: 150, height: 16, background: "#FF4B3E", display: "flex", borderRadius: 4 }} />

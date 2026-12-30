@@ -53,7 +53,7 @@ export const plans: readonly Plan[] = [
       "Basic wrap themes",
       "Text message only",
       `Link valid for ${expiryLabel(7)}`,
-      'Small "Unwrapped by GiftNest" badge',
+      'Small "Made with GiftNest" badge',
     ],
     limits: {
       gifts: 1,

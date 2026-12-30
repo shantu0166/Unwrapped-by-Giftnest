@@ -20,7 +20,7 @@ import { basicThemeIds } from "@/lib/plans";
 
 const faqs = [
   ["Does the other person need an app?", "No. The gift opens in their phone's browser from a link."],
-  ["Is anything delivered to their home?", "No. Unwrap gifts are digital only — nothing to post or wait for."],
+  ["Is anything delivered to their home?", "No. GiftNest gifts are digital only — nothing to post or wait for."],
   ["Can I send gifts now?", "Yes. Pick a design, personalise it and share the link."],
 ];
 

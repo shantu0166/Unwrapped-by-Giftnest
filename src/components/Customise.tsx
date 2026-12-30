@@ -71,7 +71,7 @@ export default function Customise({ t }: { t: Template }) {
       // keeps the gift pending until the provider's payment is verified.
       const Razorpay = await loadRazorpay();
       new Razorpay({
-        key: order.keyId, order_id: order.orderId, amount: order.amount, currency: "INR", name: "Unwrap",
+        key: order.keyId, order_id: order.orderId, amount: order.amount, currency: "INR", name: "GiftNest",
         handler: (r: object) => post("/api/verify", r).then((d) => done(d.slug)).catch(stop),
         modal: { ondismiss: () => setBusy(false) },
       }).open();

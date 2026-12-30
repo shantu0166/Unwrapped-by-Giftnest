@@ -122,7 +122,7 @@ export default function Preloader() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.85, duration: 0.45, ease: EASE }}
             >
-              Unwrap
+              GiftNest
             </motion.p>
             <motion.p
               className="text-[10px] font-bold uppercase tracking-[0.26em] text-muted"

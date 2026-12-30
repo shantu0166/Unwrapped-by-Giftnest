@@ -93,7 +93,7 @@ export default function GooeyTransition() {
       <motion.div className="absolute inset-[-6%] bg-accent" variants={coral} transition={{ duration: 0.62, ease: EASE }} />
       <motion.div className="absolute inset-0 bg-accent" variants={veil} />
       <motion.div className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center" variants={{ hidden: { opacity: 0, scale: 0.9 }, cover: { opacity: 1, scale: 1, transition: { delay: 0.34 } }, reveal: { opacity: 0, transition: { duration: 0.2 } } }}>
-        <span className="font-display text-2xl font-semibold text-onaccent">Unwrap</span>
+        <span className="font-display text-2xl font-semibold text-onaccent">GiftNest</span>
       </motion.div>
     </motion.div>
   );
