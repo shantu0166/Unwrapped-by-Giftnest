@@ -32,7 +32,7 @@ export default function Fortune({ seed }: { seed: string }) {
         <p aria-hidden={!done} className="grid h-full place-items-center px-4 font-display text-lg font-semibold leading-tight">{text}</p>
         <canvas ref={ref} width={300} height={100} onPointerMove={scratch} onPointerDown={scratch} className={`absolute inset-0 size-full touch-none transition-opacity duration-500 ${done ? "pointer-events-none opacity-0" : ""}`} />
       </div>
-      {!done && <button type="button" onClick={() => setDone(true)} className="mt-2 text-sm text-muted underline decoration-dashed underline-offset-4 transition-colors hover:text-accent">Reveal without scratching</button>}
+      {!done && <button type="button" onClick={() => setDone(true)} className="mt-1 inline-flex min-h-11 w-full items-center justify-center text-sm text-muted underline decoration-dashed underline-offset-4 transition-colors hover:text-accent">Reveal without scratching</button>}
     </div>
   );
 }

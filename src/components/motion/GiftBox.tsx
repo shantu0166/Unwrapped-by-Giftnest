@@ -347,7 +347,7 @@ export default function GiftBox({
           <button
             type="button"
             onClick={enableShake}
-            className="text-[11px] font-semibold text-muted underline decoration-dashed underline-offset-4 transition-colors hover:text-accent sm:hidden"
+            className="inline-flex min-h-11 items-center text-[11px] font-semibold text-muted underline decoration-dashed underline-offset-4 transition-colors hover:text-accent sm:hidden"
           >
             Shake to open
           </button>

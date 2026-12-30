@@ -30,7 +30,7 @@ export default async function Create({
     <main className="relative overflow-x-clip">
       <span aria-hidden className="pointer-events-none absolute left-[-10rem] top-24 -z-10 size-96 rounded-full border-[30px] border-accent2/40" />
       <Section className="!py-10 md:!py-16">
-        <Link href={`/preview/${t.id}`} className="text-xs font-bold uppercase tracking-[0.2em] text-muted transition-colors hover:text-accent">← Back to preview</Link>
+        <Link href={`/preview/${t.id}`} className="inline-flex min-h-11 items-center text-xs font-bold uppercase tracking-[0.2em] text-muted transition-colors hover:text-accent">← Back to preview</Link>
         <Reveal className="mb-10 mt-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="stamp">make it yours · {t.name}</span>

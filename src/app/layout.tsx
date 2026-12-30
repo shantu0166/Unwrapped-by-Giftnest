@@ -53,15 +53,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <RibbonScroll />
             <ThemeScope occasion="newyear" className="relative flex min-h-dvh flex-col overflow-x-clip">
               <nav className="sticky top-0 z-50 border-b border-fg/10 bg-bg/85 backdrop-blur-md">
-                <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-6">
-                  <BrandLink className="group flex items-baseline gap-2">
-                    <span className="shimmer font-display text-[1.7rem] font-semibold leading-none tracking-[-0.04em] transition-colors group-hover:text-accent">GiftNest</span>
+                <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2 sm:gap-4 sm:px-6 sm:py-3.5">
+                  <BrandLink className="group flex min-h-11 shrink-0 items-center gap-2">
+                    <span className="shimmer font-display text-[1.55rem] font-semibold leading-none tracking-[-0.04em] transition-colors group-hover:text-accent sm:text-[1.7rem]">GiftNest</span>
                     <span className="hidden text-[10px] font-bold uppercase tracking-[0.2em] text-muted sm:inline">Unwrapped with love</span>
                   </BrandLink>
-                  <div className="flex items-center gap-4 text-sm font-medium sm:gap-6">
-                    <Link href="/occasions" className="transition-colors hover:text-accent">Occasions</Link>
-                    <Link href="/pricing" className="transition-colors hover:text-accent">Pricing</Link>
-                    <Link href="/occasions/newyear" className="hidden rounded-[0.7rem] border-2 border-fg bg-accent px-4 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-onaccent shadow-[2px_3px_0_rgb(27_26_23_/_0.9)] transition-transform hover:-translate-y-0.5 sm:inline-block">
+                  <div className="flex items-center gap-1 text-sm font-medium sm:gap-4">
+                    <Link href="/occasions" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-1.5 transition-colors hover:text-accent">Occasions</Link>
+                    <Link href="/pricing" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-1.5 transition-colors hover:text-accent">Pricing</Link>
+                    <Link href="/occasions/newyear" className="hidden min-h-11 items-center whitespace-nowrap rounded-[0.7rem] border-2 border-fg bg-accent px-4 text-xs font-bold uppercase tracking-[0.12em] text-onaccent shadow-[2px_3px_0_rgb(27_26_23_/_0.9)] transition-transform hover:-translate-y-0.5 sm:inline-flex">
                       Make a gift
                     </Link>
                   </div>
@@ -69,17 +69,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </nav>
               <div className="flex-1">{children}</div>
               <footer className="mt-8 border-t border-fg/10">
-                <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                  <div className="flex items-center gap-3">
+                <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-10">
+                  <div className="flex flex-wrap items-center gap-3">
                     <span className="font-display text-2xl font-semibold text-fg">GiftNest</span>
                     <span className="stamp stamp-ink stamp-flat">Unwrapped with love</span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-5">
-                    <Link href="/privacy" className="transition-colors hover:text-accent">Privacy</Link>
-                    <Link href="/terms" className="transition-colors hover:text-accent">Terms</Link>
-                    <Link href="/refund-policy" className="transition-colors hover:text-accent">Refund &amp; Cancellation</Link>
-                    <Link href="/occasions" className="transition-colors hover:text-accent">Occasions</Link>
-                    <Link href="/wrapped" className="transition-colors hover:text-accent">Wrapped</Link>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-0">
+                    <Link href="/privacy" className="inline-flex min-h-11 items-center transition-colors hover:text-accent">Privacy</Link>
+                    <Link href="/terms" className="inline-flex min-h-11 items-center transition-colors hover:text-accent">Terms</Link>
+                    <Link href="/refund-policy" className="inline-flex min-h-11 items-center transition-colors hover:text-accent">Refund &amp; Cancellation</Link>
+                    <Link href="/occasions" className="inline-flex min-h-11 items-center transition-colors hover:text-accent">Occasions</Link>
+                    <Link href="/wrapped" className="inline-flex min-h-11 items-center transition-colors hover:text-accent">Wrapped</Link>
                   </div>
                 </div>
               </footer>

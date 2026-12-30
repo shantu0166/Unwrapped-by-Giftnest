@@ -83,7 +83,7 @@ export default function ScratchMessage({ text, seed }: { text: string; seed: str
         <button
           type="button"
           onClick={() => setDone(true)}
-          className="mt-2 block w-full text-center text-xs text-muted underline decoration-dashed underline-offset-4 transition-colors hover:text-accent"
+          className="mt-1 inline-flex min-h-11 w-full items-center justify-center text-center text-xs text-muted underline decoration-dashed underline-offset-4 transition-colors hover:text-accent"
         >
           Reveal without scratching
         </button>

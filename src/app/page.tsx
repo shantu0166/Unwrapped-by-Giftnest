@@ -213,7 +213,7 @@ export default function Page() {
             {faqs.map(([q, a], i) => (
               <Reveal key={q} delay={i * 90} variant="tape">
                 <details className="group border-b border-fg/15 py-5">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold transition-colors hover:text-accent [&::-webkit-details-marker]:hidden">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-1 font-semibold transition-colors hover:text-accent [&::-webkit-details-marker]:hidden">
                     <span>{q}</span>
                     <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full border border-fg/25 text-lg leading-none text-accent transition-transform duration-300 group-open:rotate-45">+</span>
                   </summary>

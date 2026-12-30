@@ -33,7 +33,7 @@ export default async function Page({ params }: { params: Promise<{ occasion: str
   return (
     <ThemeScope occasion={occasion as Occasion} className="min-h-[70vh]">
       <Section>
-        <Link href="/occasions" className="text-xs font-bold uppercase tracking-[0.2em] text-muted transition-colors hover:text-accent">← All occasions</Link>
+        <Link href="/occasions" className="inline-flex min-h-11 items-center text-xs font-bold uppercase tracking-[0.2em] text-muted transition-colors hover:text-accent">← All occasions</Link>
         {theme.live ? (
           <>
             <div className="mt-8 max-w-3xl">

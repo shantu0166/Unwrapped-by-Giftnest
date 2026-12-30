@@ -89,7 +89,7 @@ export default function ShareCard({ slug, art, branded }: { slug: string; art: T
           type="button"
           disabled={busy}
           onClick={share}
-          className="rounded-[0.8rem] border-2 border-fg bg-accent px-3 py-2 text-xs font-bold uppercase tracking-[0.1em] text-onaccent shadow-[2px_3px_0_rgb(27_26_23_/_0.85)] transition-transform hover:-translate-y-0.5 disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center rounded-[0.8rem] border-2 border-fg bg-accent px-3 text-xs font-bold uppercase tracking-[0.1em] text-onaccent shadow-[2px_3px_0_rgb(27_26_23_/_0.85)] transition-transform hover:-translate-y-0.5 disabled:opacity-60"
         >
           {busy ? "Working" : "Share image"}
         </button>
@@ -97,7 +97,7 @@ export default function ShareCard({ slug, art, branded }: { slug: string; art: T
           type="button"
           disabled={busy}
           onClick={save}
-          className="rounded-[0.8rem] border-2 border-fg/20 bg-surface px-3 py-2 text-xs font-bold uppercase tracking-[0.1em] text-fg transition-colors hover:border-accent hover:text-accent disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center rounded-[0.8rem] border-2 border-fg/20 bg-surface px-3 text-xs font-bold uppercase tracking-[0.1em] text-fg transition-colors hover:border-accent hover:text-accent disabled:opacity-60"
         >
           Save image
         </button>

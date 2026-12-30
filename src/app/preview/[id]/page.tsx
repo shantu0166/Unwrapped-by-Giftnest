@@ -36,7 +36,7 @@ export default async function Preview({ params }: { params: Promise<{ id: string
     <main className="relative overflow-x-clip">
       <span aria-hidden className="pointer-events-none absolute right-[-8rem] top-10 -z-10 size-[26rem] rounded-full border-[34px] border-soft/60" />
       <Section className="!py-10 md:!py-16">
-        <Link href="/occasions/newyear" className="text-xs font-bold uppercase tracking-[0.2em] text-muted transition-colors hover:text-accent">← All designs</Link>
+        <Link href="/occasions/newyear" className="inline-flex min-h-11 items-center text-xs font-bold uppercase tracking-[0.2em] text-muted transition-colors hover:text-accent">← All designs</Link>
         <div className="mt-8 grid items-center gap-10 md:grid-cols-[.92fr_1.08fr] md:gap-8">
           <Reveal className="relative z-10">
             <span className="stamp">preview · 0{templates.indexOf(t) + 1}</span>

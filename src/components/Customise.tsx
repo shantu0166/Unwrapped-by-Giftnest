@@ -205,7 +205,7 @@ export default function Customise({ t, initialPlan }: { t: Template; initialPlan
                   <input aria-label={`Memory ${i + 1} title`} placeholder="Title" maxLength={80} className={input} value={m.title} onChange={(e) => setMemory(i, "title", e.target.value)} />
                   <input aria-label={`Memory ${i + 1} note`} placeholder="A line about it (optional)" maxLength={180} className={`${input} sm:col-span-2`} value={m.note} onChange={(e) => setMemory(i, "note", e.target.value)} />
                   <input aria-label={`Memory ${i + 1} photo link`} placeholder="Photo https link (optional)" maxLength={600} className={`${input} sm:col-span-2`} value={m.photoUrl} onChange={(e) => setMemory(i, "photoUrl", e.target.value)} />
-                  <button type="button" onClick={() => setTimeline(timeline.filter((_, idx) => idx !== i))} className="justify-self-start text-xs text-muted underline decoration-dashed underline-offset-4 transition-colors hover:text-accent">
+                  <button type="button" onClick={() => setTimeline(timeline.filter((_, idx) => idx !== i))} className="inline-flex min-h-11 items-center justify-self-start text-xs text-muted underline decoration-dashed underline-offset-4 transition-colors hover:text-accent sm:col-span-2">
                     Remove memory
                   </button>
                 </div>
@@ -216,7 +216,7 @@ export default function Customise({ t, initialPlan }: { t: Template; initialPlan
             type="button"
             disabled={timeline.length >= 8}
             onClick={() => setTimeline([...timeline, { date: "", title: "", note: "", photoUrl: "" }])}
-            className="mt-3 text-xs font-bold uppercase tracking-[0.16em] text-accent underline decoration-dashed underline-offset-4 disabled:opacity-40"
+            className="mt-2 inline-flex min-h-11 items-center text-xs font-bold uppercase tracking-[0.16em] text-accent underline decoration-dashed underline-offset-4 disabled:opacity-40"
           >
             + Add a memory
           </button>

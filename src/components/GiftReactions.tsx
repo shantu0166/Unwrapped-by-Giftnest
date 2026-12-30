@@ -61,7 +61,7 @@ export default function GiftReactions({ slug }: { slug: string }) {
             disabled={busy}
             aria-pressed={sent === r}
             onClick={() => send(r)}
-            className={`inline-flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-xs font-bold transition-colors disabled:opacity-60 ${
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 px-4 text-xs font-bold transition-colors disabled:opacity-60 ${
               sent === r ? "border-accent bg-accent text-onaccent" : "border-fg/15 bg-surface text-fg hover:border-accent hover:text-accent"
             }`}
           >

@@ -380,11 +380,11 @@ export default function WrappedExperience({ year, preview = "" }: { year: number
             aria-label="Previous slide"
             disabled={safeIndex === 0}
             onClick={() => go(-1)}
-            className="grid size-9 place-items-center rounded-full border-2 border-fg/20 bg-surface text-fg transition-colors hover:border-accent hover:text-accent disabled:opacity-35"
+            className="grid size-11 place-items-center rounded-full border-2 border-fg/20 bg-surface text-fg transition-colors hover:border-accent hover:text-accent disabled:opacity-35"
           >
             ←
           </button>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-0.5">
             {slides.map((_, n) => (
               <button
                 key={n}
@@ -395,8 +395,10 @@ export default function WrappedExperience({ year, preview = "" }: { year: number
                   setIndex(n);
                   setMsg("");
                 }}
-                className={`h-1.5 rounded-full transition-all ${n === safeIndex ? "w-5 bg-accent" : "w-1.5 bg-fg/20 hover:bg-fg/40"}`}
-              />
+                className="grid h-11 min-w-6 place-items-center"
+              >
+                <span className={`block h-1.5 rounded-full transition-all ${n === safeIndex ? "w-5 bg-accent" : "w-1.5 bg-fg/20 hover:bg-fg/40"}`} />
+              </button>
             ))}
           </div>
           <button
@@ -404,7 +406,7 @@ export default function WrappedExperience({ year, preview = "" }: { year: number
             aria-label="Next slide"
             disabled={safeIndex === slides.length - 1}
             onClick={() => go(1)}
-            className="grid size-9 place-items-center rounded-full border-2 border-fg/20 bg-surface text-fg transition-colors hover:border-accent hover:text-accent disabled:opacity-35"
+            className="grid size-11 place-items-center rounded-full border-2 border-fg/20 bg-surface text-fg transition-colors hover:border-accent hover:text-accent disabled:opacity-35"
           >
             →
           </button>
@@ -415,7 +417,7 @@ export default function WrappedExperience({ year, preview = "" }: { year: number
             type="button"
             disabled={busy}
             onClick={save}
-            className="rounded-[0.8rem] border-2 border-fg bg-accent px-4 py-2 text-xs font-bold uppercase tracking-[0.1em] text-onaccent shadow-[2px_3px_0_rgb(27_26_23_/_0.85)] transition-transform hover:-translate-y-0.5 disabled:opacity-60"
+            className="inline-flex min-h-11 items-center justify-center rounded-[0.8rem] border-2 border-fg bg-accent px-4 text-xs font-bold uppercase tracking-[0.1em] text-onaccent shadow-[2px_3px_0_rgb(27_26_23_/_0.85)] transition-transform hover:-translate-y-0.5 disabled:opacity-60"
           >
             {busy ? "Working" : "Save story image"}
           </button>
@@ -423,7 +425,7 @@ export default function WrappedExperience({ year, preview = "" }: { year: number
             type="button"
             disabled={busy}
             onClick={share}
-            className="rounded-[0.8rem] border-2 border-fg/20 bg-surface px-4 py-2 text-xs font-bold uppercase tracking-[0.1em] text-fg transition-colors hover:border-accent hover:text-accent disabled:opacity-60"
+            className="inline-flex min-h-11 items-center justify-center rounded-[0.8rem] border-2 border-fg/20 bg-surface px-4 text-xs font-bold uppercase tracking-[0.1em] text-fg transition-colors hover:border-accent hover:text-accent disabled:opacity-60"
           >
             Share
           </button>
@@ -445,14 +447,14 @@ export default function WrappedExperience({ year, preview = "" }: { year: number
             type="button"
             disabled={busy}
             onClick={removeData}
-            className={`mt-3 rounded-[0.7rem] border-2 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.1em] transition-colors disabled:opacity-60 ${
+            className={`mt-3 inline-flex min-h-11 items-center justify-center rounded-[0.7rem] border-2 px-3 text-xs font-bold uppercase tracking-[0.1em] transition-colors disabled:opacity-60 ${
               confirmDelete ? "border-accent bg-accent text-onaccent" : "border-fg/20 bg-surface text-fg hover:border-accent hover:text-accent"
             }`}
           >
             {confirmDelete ? "Tap again to delete" : deleted ? "Delete again" : "Delete my data"}
           </button>
           {confirmDelete && (
-            <button type="button" onClick={() => setConfirmDelete(false)} className="ml-3 text-xs text-muted underline decoration-dashed underline-offset-4">
+            <button type="button" onClick={() => setConfirmDelete(false)} className="ml-2 inline-flex min-h-11 items-center text-xs text-muted underline decoration-dashed underline-offset-4">
               Cancel
             </button>
           )}

@@ -147,7 +147,7 @@ export default function SequenceProvider({ children }: { children: ReactNode }) 
         <button
           type="button"
           onClick={skip}
-          className="fixed bottom-5 right-5 z-[110] rounded-full border border-fg/25 bg-surface/95 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-muted shadow-paper backdrop-blur transition-colors hover:border-accent hover:text-accent"
+          className="fixed bottom-5 right-5 z-[110] inline-flex min-h-11 items-center justify-center rounded-full border border-fg/25 bg-surface/95 px-4 text-xs font-bold uppercase tracking-[0.14em] text-muted shadow-paper backdrop-blur transition-colors hover:border-accent hover:text-accent"
         >
           Skip
         </button>
