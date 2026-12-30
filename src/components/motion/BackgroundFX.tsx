@@ -1,6 +1,6 @@
 "use client";
 import { m, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { useSequence } from "@/lib/sequence";
+import { isSequencePaused, useSequence } from "@/lib/sequence";
 
 const SPARKLES = Array.from({ length: 9 }, (_, i) => ({
   left: `${(i * 17 + 7) % 94}%`,
@@ -14,7 +14,7 @@ const SPARKLES = Array.from({ length: 9 }, (_, i) => ({
 export default function BackgroundFX() {
   const reduce = useReducedMotion();
   const sequence = useSequence();
-  const canAnimate = !sequence?.active || sequence.isAtLeast("enter");
+  const canAnimate = (!sequence?.active || sequence.isAtLeast("enter")) && !(sequence && isSequencePaused(sequence.stage));
   const { scrollYProgress } = useScroll();
   const ribbonA = useTransform(scrollYProgress, [0, 1], [-70, 110]);
   const ribbonB = useTransform(scrollYProgress, [0, 1], [90, -90]);

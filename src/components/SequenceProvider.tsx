@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   isSequencePath,
+  isSequencePaused,
   SEQUENCE_GAP_MS,
   SEQUENCE_STAGES,
   SequenceContext,
@@ -117,6 +118,18 @@ export default function SequenceProvider({ children }: { children: ReactNode }) 
     const id = window.setTimeout(() => completeStage(stage), fallback);
     return () => window.clearTimeout(id);
   }, [active, stage, completeStage]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.sequenceActive = active ? "true" : "false";
+    root.dataset.sequenceStage = stage;
+    root.dataset.sequencePaused = isSequencePaused(stage) ? "true" : "false";
+    return () => {
+      delete root.dataset.sequenceActive;
+      delete root.dataset.sequenceStage;
+      delete root.dataset.sequencePaused;
+    };
+  }, [active, stage]);
 
   const isAtLeast = useCallback((target: SequenceStage) => SEQUENCE_STAGES.indexOf(stage) >= SEQUENCE_STAGES.indexOf(target), [stage]);
 

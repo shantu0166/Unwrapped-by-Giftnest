@@ -10,6 +10,10 @@ export function isSequencePath(pathname: string | null | undefined) {
   return Boolean(pathname && /^\/(?:g|preview|create)\//.test(pathname));
 }
 
+export function isSequencePaused(stage: SequenceStage) {
+  return stage === "open" || stage === "reveal";
+}
+
 export type SequenceContextValue = {
   active: boolean;
   stage: SequenceStage;

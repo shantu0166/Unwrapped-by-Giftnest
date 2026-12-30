@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { useSequence } from "@/lib/sequence";
+import { isSequencePaused, useSequence } from "@/lib/sequence";
 
 const GiftCursor = dynamic(() => import("./GiftCursor"), { ssr: false });
 const SparkleTrail = dynamic(() => import("./SparkleTrail"), { ssr: false });
@@ -43,7 +43,7 @@ export default function SiteEffects() {
 
   if (sequenceActive && sequence) {
     if (!sequence.isAtLeast("ready")) return null;
-    const paused = sequence.stage === "open" || sequence.stage === "reveal";
+    const paused = isSequencePaused(sequence.stage);
     return (
       <>
         <GooeyTransition />
