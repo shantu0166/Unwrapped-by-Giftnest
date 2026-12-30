@@ -24,6 +24,7 @@ export const metadata: Metadata = {
     description: site.description,
     url: "/",
   },
+  verification: { google: "0hS96oUuIWTIVZAezhBmSwqaKVt8RHrZvxdHaB-izkw" },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#F6EFE4" };
 
