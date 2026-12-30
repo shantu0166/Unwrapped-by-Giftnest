@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import GiftLock from "@/components/GiftLock";
 import GiftReveal from "@/components/GiftReveal";
 import Reveal from "@/components/Reveal";
@@ -5,6 +6,7 @@ import ThemeScope from "@/components/ThemeScope";
 import { ButtonLink } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Card";
 import { Empty } from "@/components/ui/States";
+import { absoluteUrl } from "@/config/site";
 import { templates, type Template } from "@/config/templates";
 import type { Occasion } from "@/config/themes";
 import { EMPTY_EXTRAS, type MoodId } from "@/lib/extras-types";
@@ -13,7 +15,19 @@ import { getPlan } from "@/lib/plans";
 import type { SoundName } from "@/lib/sound";
 import { getGift } from "@/lib/store";
 
-export const metadata = { title: "You've got a gift", robots: { index: false, follow: false } };
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const title = "You've got a gift";
+  const description = "Someone wrapped you a little something on GiftNest. Open the link, untie the ribbon and see what's inside.";
+  return {
+    title,
+    description,
+    robots: { index: false, follow: false },
+    alternates: { canonical: absoluteUrl(`/g/${slug}`) },
+    openGraph: { title, description, url: absoluteUrl(`/g/${slug}`), type: "website" },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
 
 const MOOD_SOUND: Record<MoodId, SoundName> = {
   birthday: "pop",

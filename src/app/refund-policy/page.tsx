@@ -1,8 +1,17 @@
+import type { Metadata } from "next";
 import Reveal from "@/components/Reveal";
 import { Section } from "@/components/ui/Card";
-import { contactEmail } from "@/config/site";
+import { absoluteUrl, contactEmail } from "@/config/site";
 
-export const metadata = { title: "Refund & Cancellation" };
+const title = "Refund & Cancellation";
+const description = "GiftNest refund and cancellation policy for digital gifts and paid plans.";
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: absoluteUrl("/refund-policy") },
+  openGraph: { title, description, url: absoluteUrl("/refund-policy") },
+};
 
 export default function RefundPolicy() {
   return (

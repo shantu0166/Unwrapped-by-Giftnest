@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Magnetic from "@/components/motion/Magnetic";
 import Reveal from "@/components/Reveal";
@@ -5,9 +6,18 @@ import ThemeScope from "@/components/ThemeScope";
 import Tilt from "@/components/Tilt";
 import Words from "@/components/motion/Words";
 import { Section } from "@/components/ui/Card";
+import { absoluteUrl } from "@/config/site";
 import { themes, type Occasion } from "@/config/themes";
 
-export const metadata = { title: "Occasions" };
+const title = "Occasions";
+const description = "Hand-wrapped digital gifts for New Year, birthdays, anniversaries, Diwali and more. Pick an occasion and send a link.";
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: absoluteUrl("/occasions") },
+  openGraph: { title, description, url: absoluteUrl("/occasions") },
+};
 
 const notes: Record<Occasion, string> = {
   newyear: "Ribbons, wax seals and marigold for the first minute of the year.",

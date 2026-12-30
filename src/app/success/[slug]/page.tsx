@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import SaveExtras from "@/components/SaveExtras";
 import Share from "@/components/Share";
 import SuccessChime from "@/components/SuccessChime";
@@ -6,6 +7,12 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Card";
 import { emptyReactionCounts } from "@/lib/extras-types";
 import { getReactions } from "@/lib/extras";
+
+export const metadata: Metadata = {
+  title: "Your gift is ready",
+  description: "Copy your GiftNest link or send it on WhatsApp. It opens with a ribbon to untie.",
+  robots: { index: false, follow: false },
+};
 
 export default async function Success({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

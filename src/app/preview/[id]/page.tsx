@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import GiftBox from "@/components/motion/GiftBox";
@@ -6,7 +7,22 @@ import TemplateArt from "@/components/TemplateArt";
 import { ButtonLink } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Card";
 import { templates } from "@/config/templates";
+import { absoluteUrl } from "@/config/site";
 import { getPlan, planAllowsTheme, planForTheme } from "@/lib/plans";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const t = templates.find((x) => x.id === id);
+  if (!t) return { title: "Design not found" };
+  const title = `${t.name} design preview`;
+  const description = `${t.note}. Preview the ${t.name} card inside a wrapped GiftNest box, then personalise it.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: absoluteUrl(`/preview/${t.id}`) },
+    openGraph: { title, description, url: absoluteUrl(`/preview/${t.id}`) },
+  };
+}
 
 export default async function Preview({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

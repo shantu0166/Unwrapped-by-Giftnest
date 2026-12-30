@@ -1,12 +1,21 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import WrappedExperience from "@/components/WrappedExperience";
 import WrappedTeaser from "@/components/WrappedTeaser";
 import { nextWrappedOpening, previewAllowed, wrappedYearFor, wrappedYearOpen } from "@/lib/wrapped";
+import { absoluteUrl } from "@/config/site";
 import { istInstant } from "@/lib/time";
 
-export async function generateMetadata({ params }: { params: Promise<{ year: string }> }) {
+export async function generateMetadata({ params }: { params: Promise<{ year: string }> }): Promise<Metadata> {
   const { year } = await params;
-  return { title: `GiftNest Wrapped ${year}` };
+  const title = `GiftNest Wrapped ${year}`;
+  const description = `A look back at the gifts, moments and reactions from ${year} on GiftNest.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: absoluteUrl(`/wrapped/${year}`) },
+    openGraph: { title, description, url: absoluteUrl(`/wrapped/${year}`) },
+  };
 }
 
 export default async function WrappedYearPage({

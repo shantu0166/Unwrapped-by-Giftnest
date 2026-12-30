@@ -1,9 +1,18 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
 import { Section } from "@/components/ui/Card";
-import { contactEmail } from "@/config/site";
+import { absoluteUrl, contactEmail } from "@/config/site";
 
-export const metadata = { title: "Privacy" };
+const title = "Privacy";
+const description = "How GiftNest handles gift details, visitor IDs, Wrapped activity and deletion requests.";
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: absoluteUrl("/privacy") },
+  openGraph: { title, description, url: absoluteUrl("/privacy") },
+};
 
 export default function Privacy() {
   return (

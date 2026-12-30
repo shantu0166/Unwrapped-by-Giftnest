@@ -1,9 +1,19 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Customise from "@/components/Customise";
 import Reveal from "@/components/Reveal";
 import { Section } from "@/components/ui/Card";
 import { templates } from "@/config/templates";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const t = templates.find((x) => x.id === id);
+  if (!t) return { title: "Design not found" };
+  const title = `Personalise ${t.name}`;
+  const description = `Add names and a message to the ${t.name} card from GiftNest. Free to start.`;
+  return { title, description, robots: { index: false, follow: true } };
+}
 
 export default async function Create({
   params,

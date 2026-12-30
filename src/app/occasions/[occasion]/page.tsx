@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Reveal from "@/components/Reveal";
@@ -6,7 +7,24 @@ import ThemeScope from "@/components/ThemeScope";
 import { ButtonLink } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Card";
 import { Empty } from "@/components/ui/States";
+import { absoluteUrl } from "@/config/site";
 import { themes, type Occasion } from "@/config/themes";
+
+export async function generateMetadata({ params }: { params: Promise<{ occasion: string }> }): Promise<Metadata> {
+  const { occasion } = await params;
+  if (!Object.hasOwn(themes, occasion)) return { title: "Occasion not found" };
+  const theme = themes[occasion as Occasion];
+  const title = theme.live ? `${theme.name} designs` : `${theme.name} gifts`;
+  const description = theme.live
+    ? `Hand-cut ${theme.name.toLowerCase()} paper-craft gift cards. Personalise one and send it as a link on WhatsApp.`
+    : `${theme.name} gifts are coming soon to GiftNest. New Year designs are ready to send now.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: absoluteUrl(`/occasions/${occasion}`) },
+    openGraph: { title, description, url: absoluteUrl(`/occasions/${occasion}`) },
+  };
+}
 
 export default async function Page({ params }: { params: Promise<{ occasion: string }> }) {
   const { occasion } = await params;

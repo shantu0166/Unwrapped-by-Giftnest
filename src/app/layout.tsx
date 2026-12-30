@@ -11,14 +11,14 @@ import BackgroundFX from "@/components/motion/BackgroundFX";
 import Preloader from "@/components/motion/Preloader";
 import RibbonScroll from "@/components/motion/RibbonScroll";
 import SmoothScroll from "@/components/motion/SmoothScroll";
-import { site } from "@/config/site";
+import { absoluteUrl, site, siteUrl } from "@/config/site";
 import "./globals.css";
 
 const sans = DM_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(siteUrl),
   applicationName: site.name,
   title: { default: site.title, template: `%s | ${site.name}` },
   description: site.description,
@@ -27,7 +27,13 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: site.title,
     description: site.description,
-    url: "/",
+    url: absoluteUrl("/"),
+    locale: "en_IN",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: site.title,
+    description: site.description,
   },
   verification: { google: "0hS96oUuIWTIVZAezhBmSwqaKVt8RHrZvxdHaB-izkw" },
 };

@@ -3,9 +3,20 @@ import Reveal from "@/components/Reveal";
 import Words from "@/components/motion/Words";
 import { Section } from "@/components/ui/Card";
 
+import type { Metadata } from "next";
+import { absoluteUrl } from "@/config/site";
+
 const Plans = dynamic(() => import("@/components/Plans"));
 
-export const metadata = { title: "Pricing" };
+const title = "Pricing";
+const description = "GiftNest pricing: start free with 1 wrapped gift, basic themes and a 7-day link. Plus and Premium are coming soon.";
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: absoluteUrl("/pricing") },
+  openGraph: { title, description, url: absoluteUrl("/pricing") },
+};
 
 export default function Pricing() {
   return (

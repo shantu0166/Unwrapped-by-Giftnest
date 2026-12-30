@@ -1,8 +1,17 @@
+import type { Metadata } from "next";
 import Reveal from "@/components/Reveal";
 import { Section } from "@/components/ui/Card";
-import { contactEmail } from "@/config/site";
+import { absoluteUrl, contactEmail } from "@/config/site";
 
-export const metadata = { title: "Terms" };
+const title = "Terms";
+const description = "The simple terms for using GiftNest to create and share digital greeting gifts.";
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: absoluteUrl("/terms") },
+  openGraph: { title, description, url: absoluteUrl("/terms") },
+};
 
 export default function Terms() {
   return (
