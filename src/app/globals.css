@@ -213,11 +213,26 @@ body::after {
 }
 .liquid-card:hover .liquid-fill-blob { top: -22%; transform: rotate(-5deg); }
 
-/* Fluid cursor: hide native pointer only when the liquid blob is active */
-html.has-fluid-cursor, html.has-fluid-cursor * { cursor: none !important; }
+/* Custom cursors: hide native pointer only when a custom cursor is active */
+html.has-fluid-cursor, html.has-fluid-cursor *, html.has-gift-cursor, html.has-gift-cursor * { cursor: none !important; }
+
+/* Heading shimmer */
+.shimmer {
+  background-image: linear-gradient(100deg, rgb(var(--fg)) 0%, rgb(var(--fg)) 40%, rgb(var(--accent2)) 50%, rgb(var(--fg)) 60%, rgb(var(--fg)) 100%);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer-sweep 9s linear infinite;
+}
+@keyframes shimmer-sweep {
+  0% { background-position: 130% 0; }
+  100% { background-position: -130% 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   body::before { animation: none !important; }
+  .shimmer { background-image: none; -webkit-text-fill-color: currentColor; animation: none !important; }
   .spin, .float, .sway, .rise, .wiggle, .drift, .marquee-track, .float-y, .char-in, .btn-liquid .liquid-fill { animation: none !important; }
   .tilt-l, .tilt-r, .tilt-l-lg, .tilt-r-lg { transform: none; }
   .skew-target { transform: none; }

@@ -10,7 +10,7 @@ export default function Privacy() {
       <Section className="!max-w-2xl !py-12">
         <Reveal>
           <span className="stamp">the fine print</span>
-          <h1 className="mb-6 mt-5 text-5xl sm:text-6xl">Privacy</h1>
+          <h1 className="shimmer mb-6 mt-5 text-5xl sm:text-6xl">Privacy</h1>
           <div className="space-y-4 leading-relaxed text-muted">
             <p>GiftNest saves the names and message you type, the design you choose and the time you made the gift, so the link can open it.</p>
             <p>Anyone who has a gift&apos;s link can open it, so share it only with the person it&apos;s for. Don&apos;t include passwords, ID numbers or other private details.</p>

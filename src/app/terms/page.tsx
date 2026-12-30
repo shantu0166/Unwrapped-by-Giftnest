@@ -10,7 +10,7 @@ export default function Terms() {
       <Section className="!max-w-2xl !py-12">
         <Reveal>
           <span className="stamp">the fine print</span>
-          <h1 className="mb-6 mt-5 text-5xl sm:text-6xl">Terms</h1>
+          <h1 className="shimmer mb-6 mt-5 text-5xl sm:text-6xl">Terms</h1>
           <div className="space-y-4 leading-relaxed text-muted">
             <p>GiftNest makes digital greeting links. Nothing physical is delivered.</p>
             <p>Don&apos;t use it to send abusive, hateful, misleading or unlawful messages. We may remove any gift that does.</p>

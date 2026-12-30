@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
+import BrandLink from "@/components/BrandLink";
 import SiteEffects from "@/components/SiteEffects";
 import ThemeScope from "@/components/ThemeScope";
 import Preloader from "@/components/motion/Preloader";
@@ -39,10 +40,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeScope occasion="newyear" className="relative flex min-h-dvh flex-col overflow-x-clip">
           <nav className="sticky top-0 z-50 border-b border-fg/10 bg-bg/85 backdrop-blur-md">
             <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-6">
-              <Link href="/" className="group flex items-baseline gap-2" aria-label="GiftNest home">
-                <span className="font-display text-[1.7rem] font-semibold leading-none tracking-[-0.04em] transition-colors group-hover:text-accent">GiftNest</span>
+              <BrandLink className="group flex items-baseline gap-2">
+                <span className="shimmer font-display text-[1.7rem] font-semibold leading-none tracking-[-0.04em] transition-colors group-hover:text-accent">GiftNest</span>
                 <span className="hidden text-[10px] font-bold uppercase tracking-[0.2em] text-muted sm:inline">Unwrapped with love</span>
-              </Link>
+              </BrandLink>
               <div className="flex items-center gap-4 text-sm font-medium sm:gap-6">
                 <Link href="/occasions" className="transition-colors hover:text-accent">Occasions</Link>
                 <Link href="/pricing" className="transition-colors hover:text-accent">Pricing</Link>

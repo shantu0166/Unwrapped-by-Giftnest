@@ -20,6 +20,7 @@ import { Card, Section } from "@/components/ui/Card";
 import { contactEmail } from "@/config/site";
 import { templates } from "@/config/templates";
 import { basicThemeIds } from "@/lib/plans";
+import { NEW_YEAR_2027 } from "@/lib/time";
 
 const faqs = [
   ["Does the other person need an app?", "No. The gift opens in their phone's browser from a link."],
@@ -79,7 +80,7 @@ export default function Page() {
               <Reveal delay={300} className="mt-8">
                 <span className="block text-[10px] font-bold uppercase tracking-[0.24em] text-muted">Countdown to 2027</span>
                 <div className="mt-3">
-                  <Countdown />
+                  <Countdown target={NEW_YEAR_2027} title="Time left until New Year 2027 in India Standard Time" tickSound />
                 </div>
               </Reveal>
 

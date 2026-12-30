@@ -10,7 +10,7 @@ export default function RefundPolicy() {
       <Section className="!max-w-2xl !py-12">
         <Reveal>
           <span className="stamp">the fine print</span>
-          <h1 className="mb-6 mt-5 text-5xl sm:text-6xl">Refund &amp; Cancellation</h1>
+          <h1 className="shimmer mb-6 mt-5 text-5xl sm:text-6xl">Refund &amp; Cancellation</h1>
           <div className="space-y-4 leading-relaxed text-muted">
             <p>GiftNest sells digital gifts that are delivered as a link. The Free plan costs nothing, and paid plans — Plus and Premium — are charged once per gift.</p>
             <p>You can cancel a paid order for a full refund any time before the gift becomes active. Once a paid gift has been paid for and its link is active, it can no longer be cancelled or refunded, because the digital gift has been delivered.</p>

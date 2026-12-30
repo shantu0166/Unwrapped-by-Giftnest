@@ -28,6 +28,21 @@ export async function burstConfetti(colors: string[]) {
   await fire({ particleCount: 34, spread: 120, startVelocity: 28, ticks: 180, scalar: 0.8, colors, origin: { x: 0.5, y: 0.6 } });
 }
 
+export async function stormConfetti(colors: string[] = ["#FF4B3E", "#FFB627", "#BFD8B8", "#F6EFE4"], durationMs = 2400) {
+  if (typeof window === "undefined" || reduced()) return;
+  const confetti = (await import("canvas-confetti")).default;
+  const end = Date.now() + durationMs;
+  const base = { disableForReducedMotion: true, colors, ticks: 200, gravity: 0.95, scalar: 1 };
+  const side = () => {
+    if (Date.now() > end || document.hidden) return;
+    confetti({ ...base, particleCount: 42, angle: 60, spread: 68, origin: { x: 0, y: 0.72 }, startVelocity: 52 });
+    confetti({ ...base, particleCount: 42, angle: 120, spread: 68, origin: { x: 1, y: 0.72 }, startVelocity: 52 });
+    confetti({ ...base, particleCount: 26, spread: 360, origin: { x: 0.2 + Math.random() * 0.6, y: 0.15 + Math.random() * 0.35 }, startVelocity: 30 });
+    window.setTimeout(side, 220);
+  };
+  side();
+}
+
 export async function fireworks(colors: string[], durationMs = 2200) {
   if (typeof window === "undefined" || reduced()) return;
   const confetti = (await import("canvas-confetti")).default;
