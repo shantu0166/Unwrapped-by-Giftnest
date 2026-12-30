@@ -2,9 +2,10 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { fireworks } from "@/lib/celebrate";
+import { playSound } from "@/lib/sound";
+import { parseEventInstant } from "@/lib/time";
 
-const TARGET = Date.UTC(2026, 11, 31, 18, 30, 0);
-const COLORS = ["#FF4B3E", "#FFB627", "#BFD8B8", "#F6EFE4"];
+const DEFAULT_COLORS = ["#FF4B3E", "#FFB627", "#BFD8B8", "#F6EFE4"];
 
 function FlipCard({ label, value, reduce }: { label: string; value: string; reduce: boolean }) {
   return (
@@ -28,25 +29,73 @@ function FlipCard({ label, value, reduce }: { label: string; value: string; redu
   );
 }
 
-export default function Countdown() {
+export type CountdownProps = {
+  target?: string | number | Date;
+  doneTitle?: string;
+  doneSubtitle?: string;
+  title?: string;
+  colors?: string[];
+  labels?: readonly [string, string, string, string];
+  tickSound?: boolean;
+  celebrate?: boolean;
+  onComplete?: () => void;
+  onTick?: (remainingMs: number) => void;
+  className?: string;
+};
+
+export default function Countdown({
+  target,
+  doneTitle,
+  doneSubtitle,
+  title,
+  colors = DEFAULT_COLORS,
+  labels = ["days", "hours", "minutes", "seconds"],
+  tickSound = true,
+  celebrate = true,
+  onComplete,
+  onTick,
+  className = "",
+}: CountdownProps) {
+  const targetMs = target === undefined ? Number.NaN : parseEventInstant(target);
   const [left, setLeft] = useState<number | null>(null);
   const reduce = useReducedMotion();
-  const celebrated = useRef(false);
+  const completed = useRef(false);
+  const lastSecond = useRef<number | null>(null);
+  const callbacks = useRef({ onComplete, onTick });
+  callbacks.current = { onComplete, onTick };
 
   useEffect(() => {
-    const run = () => setLeft(Math.max(0, TARGET - Date.now()));
+    if (!Number.isFinite(targetMs)) {
+      setLeft(0);
+      return;
+    }
+    const run = () => {
+      const remaining = Math.max(0, targetMs - Date.now());
+      setLeft(remaining);
+      callbacks.current.onTick?.(remaining);
+      const secs = Math.ceil(remaining / 1000);
+      if (tickSound && secs > 0 && lastSecond.current !== null && secs !== lastSecond.current) playSound("tick");
+      lastSecond.current = secs;
+    };
     run();
     const id = window.setInterval(run, 1000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [targetMs, tickSound]);
 
   useEffect(() => {
-    if (left !== 0 || celebrated.current) return;
-    celebrated.current = true;
-    if (!reduce) void fireworks(COLORS);
-  }, [left, reduce]);
+    if (left !== 0 || completed.current) return;
+    completed.current = true;
+    callbacks.current.onComplete?.();
+    if (celebrate && !reduce) {
+      void fireworks(colors);
+      playSound("fireworks");
+    }
+  }, [left, reduce, celebrate, colors]);
 
-  if (left === null) return <div className="h-24" />;
+  if (left === null) return <div className={className || "h-24"} />;
+
+  const heading = doneTitle ?? "Happy New Year";
+  const sub = doneSubtitle ?? "2027 is here · celebrate warmly";
 
   if (!left) {
     return (
@@ -54,28 +103,30 @@ export default function Countdown() {
         initial={reduce ? false : { opacity: 0, scale: 0.9, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: "spring", stiffness: 180, damping: 16 }}
-        className="inline-flex flex-col gap-1"
+        className={`inline-flex flex-col gap-1 ${className}`}
         role="status"
       >
-        <span className="font-display text-4xl font-semibold text-accent sm:text-5xl">Happy New Year</span>
-        <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-muted">2027 is here · celebrate warmly</span>
+        <span className="font-display text-4xl font-semibold text-accent sm:text-5xl">{heading}</span>
+        <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-muted">{sub}</span>
       </motion.div>
     );
   }
 
   const s = Math.floor(left / 1000);
   const parts = [
-    ["days", Math.floor(s / 86400)],
-    ["hours", Math.floor(s / 3600) % 24],
-    ["minutes", Math.floor(s / 60) % 60],
-    ["seconds", s % 60],
+    [labels[0], Math.floor(s / 86400)],
+    [labels[1], Math.floor(s / 3600) % 24],
+    [labels[2], Math.floor(s / 60) % 60],
+    [labels[3], s % 60],
   ] as const;
 
   return (
-    <div aria-label="Time left until New Year 2027 in India Standard Time" className="flex flex-wrap gap-2.5 sm:gap-3">
-      {parts.map(([label, v]) => (
-        <FlipCard key={label} label={label} value={String(v).padStart(2, "0")} reduce={Boolean(reduce)} />
-      ))}
+    <div className={className}>
+      <div aria-label={title ?? "Countdown"} className="flex flex-wrap gap-2.5 sm:gap-3">
+        {parts.map(([label, v]) => (
+          <FlipCard key={label} label={label} value={String(v).padStart(2, "0")} reduce={Boolean(reduce)} />
+        ))}
+      </div>
     </div>
   );
 }
