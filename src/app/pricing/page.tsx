@@ -1,7 +1,9 @@
-import Plans from "@/components/Plans";
+import dynamic from "next/dynamic";
 import Reveal from "@/components/Reveal";
 import Words from "@/components/motion/Words";
 import { Section } from "@/components/ui/Card";
+
+const Plans = dynamic(() => import("@/components/Plans"));
 
 export const metadata = { title: "Pricing" };
 

@@ -9,11 +9,8 @@ import RibbonUntie from "@/components/motion/RibbonUntie";
 import Parallax from "@/components/motion/Parallax";
 import ProximityHeading from "@/components/motion/ProximityHeading";
 import Words from "@/components/motion/Words";
-import Plans from "@/components/Plans";
 import Reveal from "@/components/Reveal";
-import StepsFlow from "@/components/StepsFlow";
 import TemplateArt from "@/components/TemplateArt";
-import TemplateGrid from "@/components/TemplateGrid";
 import { chime } from "@/components/chime";
 import { ButtonLink } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Card";
@@ -33,6 +30,9 @@ const perks = ["Free to start", "No app needed", "Opens in their browser"];
 const ribbonWords = ["Hand-wrapped digital gifts", "Six paper-craft cards", "Sent on WhatsApp", "Free to start", "No app needed", "Wrapped by GiftNest"];
 
 const HeroGift = dynamic(() => import("@/components/motion/HeroGift"), { ssr: false });
+const Plans = dynamic(() => import("@/components/Plans"));
+const StepsFlow = dynamic(() => import("@/components/StepsFlow"));
+const TemplateGrid = dynamic(() => import("@/components/TemplateGrid"));
 
 export default function Page() {
   return (

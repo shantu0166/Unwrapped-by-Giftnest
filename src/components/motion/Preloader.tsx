@@ -24,12 +24,12 @@ export default function Preloader() {
       setShow(false);
       return;
     }
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     playSound("swish");
     const skipIntro = () => {
       setSkipped(true);
       setShow(false);
-      document.body.style.overflow = "";
     };
     window.addEventListener("giftnest:skip-intro", skipIntro);
     const timer = window.setTimeout(() => {
@@ -43,7 +43,7 @@ export default function Preloader() {
     return () => {
       window.removeEventListener("giftnest:skip-intro", skipIntro);
       window.clearTimeout(timer);
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
     };
   }, [reduce]);
 

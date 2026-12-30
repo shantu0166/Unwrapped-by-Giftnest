@@ -32,6 +32,7 @@ export default function GiftBox({
 }) {
   const [stage, setStage] = useState<"closed" | "shaking" | "open">("closed");
   const timer = useRef<number | null>(null);
+  const extrasTimers = useRef<number[]>([]);
   const queuedRef = useRef(false);
   const autoFinalRef = useRef(false);
   const [queued, setQueued] = useState(false);
@@ -86,14 +87,16 @@ export default function GiftBox({
       timer.current = null;
       setStage("open");
       onOpen?.();
-      window.setTimeout(() => playSound(moodSound ?? "pop"), 520);
-      window.setTimeout(() => void burstConfetti(t.confetti), 600);
+      extrasTimers.current.push(window.setTimeout(() => playSound(moodSound ?? "pop"), 520));
+      extrasTimers.current.push(window.setTimeout(() => void burstConfetti(t.confetti), 600));
     }, 440);
   }, [stage, reduce, onOpen, t.confetti, moodSound, sequenceActive, sequenceStage, startSequenceOpen]);
 
   useEffect(
     () => () => {
       if (timer.current) window.clearTimeout(timer.current);
+      extrasTimers.current.forEach((id) => window.clearTimeout(id));
+      extrasTimers.current = [];
     },
     [],
   );

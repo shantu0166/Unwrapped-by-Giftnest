@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import type { TimelineItem } from "@/lib/extras-types";
 import Parallax from "./motion/Parallax";
 
@@ -15,16 +16,16 @@ export default function Timeline({ items }: { items: TimelineItem[] }) {
             <h3 className="mt-1 font-display text-xl leading-tight">{m.title}</h3>
             {m.note && <p className="mt-1 text-sm leading-relaxed text-muted">{m.note}</p>}
             {m.photoUrl && (
-              <div className="mt-3 overflow-hidden rounded-[1rem] border border-fg/10 bg-surface">
-                <Parallax speed={0.07} className="overflow-hidden">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+              <div className="relative mt-3 h-48 overflow-hidden rounded-[1rem] border border-fg/10 bg-surface">
+                <Parallax speed={0.07} className="relative h-full overflow-hidden">
+                  <Image
                     src={m.photoUrl}
                     alt={m.title}
-                    loading="lazy"
-                    decoding="async"
+                    fill
+                    unoptimized
+                    sizes="(max-width: 768px) 90vw, 360px"
                     referrerPolicy="no-referrer"
-                    className="h-48 w-full scale-110 object-cover"
+                    className="scale-110 object-cover"
                   />
                 </Parallax>
               </div>
