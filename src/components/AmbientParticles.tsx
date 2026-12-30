@@ -5,7 +5,7 @@ import { themes, type Occasion } from "@/config/themes";
 
 type Particle = { x: number; y: number; vx: number; vy: number; size: number; rot: number; vr: number; phase: number; kind: number; color: string };
 
-const OCCASIONS: Occasion[] = ["newyear", "sankranti", "valentine", "holi", "rakhi", "diwali", "birthday", "anniversary"];
+const OCCASIONS: Occasion[] = ["newyear", "sankranti", "valentine", "holi", "rakhi", "diwali", "birthday", "anniversary", "thankyou"];
 
 function stylesFor(occasion: Occasion) {
   switch (occasion) {
@@ -16,6 +16,7 @@ function stylesFor(occasion: Occasion) {
       return { kind: "dot" as const, count: 20 };
     case "diwali":
     case "birthday":
+    case "thankyou":
       return { kind: "sparkle" as const, count: 18 };
     case "sankranti":
     case "rakhi":
@@ -28,7 +29,8 @@ function stylesFor(occasion: Occasion) {
 export default function AmbientParticles() {
   const pathname = usePathname();
   const match = pathname.match(/^\/occasions\/([^/]+)/);
-  const occasion = (match && OCCASIONS.includes(match[1] as Occasion) ? (match[1] as Occasion) : "newyear") as Occasion;
+  const [mood, setMood] = useState<Occasion>("newyear");
+  const occasion = (match && OCCASIONS.includes(match[1] as Occasion) ? (match[1] as Occasion) : mood) as Occasion;
   const [active, setActive] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -36,6 +38,16 @@ export default function AmbientParticles() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setActive(true);
   }, []);
+
+  useEffect(() => {
+    const read = () => {
+      const v = document.querySelector("[data-ambient-occasion]")?.getAttribute("data-ambient-occasion");
+      setMood(v && OCCASIONS.includes(v as Occasion) ? (v as Occasion) : "newyear");
+    };
+    read();
+    const id = window.setTimeout(read, 60);
+    return () => window.clearTimeout(id);
+  }, [pathname]);
 
   useEffect(() => {
     if (!active) return;

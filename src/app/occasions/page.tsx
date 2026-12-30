@@ -18,7 +18,10 @@ const notes: Record<Occasion, string> = {
   diwali: "Marigold garlands and little clay lamps.",
   birthday: "Wrapped paper, candles and a woven bow.",
   anniversary: "A quiet letter in wax and gold.",
+  thankyou: "A small note of thanks, wrapped in green and marigold.",
 };
+
+const listed: Occasion[] = ["newyear", "sankranti", "valentine", "holi", "rakhi", "diwali", "birthday", "anniversary"];
 
 export default function Occasions() {
   return (
@@ -36,7 +39,7 @@ export default function Occasions() {
       </Section>
       <Section className="!pt-8">
         <ul className="skew-target grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {(Object.keys(themes) as Occasion[]).map((o, i) => (
+          {listed.map((o, i) => (
             <li key={o} className={`${i % 3 === 1 ? "lg:mt-10" : ""} ${i % 2 ? "tilt-r" : "tilt-l"}`}>
               <Reveal variant="card" delay={i * 60}>
                 <Magnetic>

@@ -1,44 +1,136 @@
 "use client";
 import { motion, useReducedMotion } from "framer-motion";
-import { useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { themes, type Occasion } from "@/config/themes";
 import { burstConfetti } from "@/lib/celebrate";
-import { playSound } from "@/lib/sound";
+import { playSound, type SoundName } from "@/lib/sound";
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
-export default function GiftBox({ occasion, children, onOpen }: { occasion: Occasion; children?: ReactNode; onOpen?: () => void }) {
-  const [open, setOpen] = useState(false);
+const HEARTS = [
+  { x: -74, drift: -26, rise: -110, size: 18, delay: 0, rot: -18 },
+  { x: -40, drift: 10, rise: -150, size: 14, delay: 0.08, rot: 14 },
+  { x: -12, drift: -30, rise: -128, size: 20, delay: 0.15, rot: 8 },
+  { x: 22, drift: 34, rise: -156, size: 13, delay: 0.05, rot: -12 },
+  { x: 54, drift: 22, rise: -120, size: 17, delay: 0.18, rot: 20 },
+  { x: 78, drift: 30, rise: -138, size: 12, delay: 0.1, rot: -8 },
+  { x: -58, drift: -36, rise: -170, size: 11, delay: 0.22, rot: 16 },
+  { x: 38, drift: -16, rise: -176, size: 15, delay: 0.26, rot: -20 },
+];
+
+export default function GiftBox({
+  occasion,
+  children,
+  onOpen,
+  moodSound,
+}: {
+  occasion: Occasion;
+  children?: ReactNode;
+  onOpen?: () => void;
+  moodSound?: SoundName;
+}) {
+  const [stage, setStage] = useState<"closed" | "shaking" | "open">("closed");
+  const timer = useRef<number | null>(null);
   const reduce = useReducedMotion();
   const t = themes[occasion];
+  const open = stage === "open";
+  const shaking = stage === "shaking";
+
+  const openGift = useCallback(() => {
+    if (stage !== "closed") return;
+    if (reduce) {
+      setStage("open");
+      onOpen?.();
+      void burstConfetti(t.confetti);
+      return;
+    }
+    setStage("shaking");
+    playSound("swish");
+    timer.current = window.setTimeout(() => {
+      timer.current = null;
+      setStage("open");
+      onOpen?.();
+      window.setTimeout(() => playSound(moodSound ?? "pop"), 520);
+      window.setTimeout(() => void burstConfetti(t.confetti), 600);
+    }, 440);
+  }, [stage, reduce, onOpen, t.confetti, moodSound]);
+
+  useEffect(
+    () => () => {
+      if (timer.current) window.clearTimeout(timer.current);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    let lx = 0;
+    let ly = 0;
+    let lz = 0;
+    let lt = 0;
+    const onMotion = (e: DeviceMotionEvent) => {
+      if (stage !== "closed") return;
+      const a = e.accelerationIncludingGravity ?? e.acceleration;
+      if (!a) return;
+      const now = performance.now();
+      const x = a.x ?? 0;
+      const y = a.y ?? 0;
+      const z = a.z ?? 0;
+      const dt = Math.max(1, now - lt) / 1000;
+      const speed = Math.hypot((x - lx) / dt, (y - ly) / dt, (z - lz) / dt);
+      lx = x;
+      ly = y;
+      lz = z;
+      lt = now;
+      if (speed > 45 || Math.hypot(x, y, z) > 24) openGift();
+    };
+    window.addEventListener("devicemotion", onMotion);
+    return () => window.removeEventListener("devicemotion", onMotion);
+  }, [stage, openGift]);
+
+  const [motionMsg, setMotionMsg] = useState("");
+  async function enableShake() {
+    const DME = window.DeviceMotionEvent as unknown as { requestPermission?: () => Promise<"granted" | "denied"> };
+    if (typeof DME?.requestPermission === "function") {
+      try {
+        const res = await DME.requestPermission();
+        setMotionMsg(res === "granted" ? "Now shake your phone to open the gift." : "Motion was blocked. Tap the box instead.");
+      } catch {
+        setMotionMsg("Tap the box to open it.");
+      }
+      return;
+    }
+    setMotionMsg("Shake your phone to open the gift, or tap the box.");
+  }
 
   const paper = `rgb(${t.surface})`;
   const soft = `rgb(${t.soft})`;
   const ribbon = `rgb(${t.accent})`;
   const gold = `rgb(${t.accent2})`;
-  const ink = `rgb(${t.fg})`;
   const T = (delay: number, duration: number) => (reduce ? { duration: 0 } : { delay, duration, ease: EASE });
 
   return (
     <div className="relative grid min-h-[22rem] w-full place-items-center">
       <button
         type="button"
-        aria-label={open ? "Gift opened" : "Open the gift"}
-        disabled={open}
-        onClick={() => {
-          if (open) return;
-          setOpen(true);
-          onOpen?.();
-          playSound("swish");
-          window.setTimeout(() => playSound("pop"), 560);
-          void burstConfetti(t.confetti);
-        }}
+        aria-label={open ? "Gift opened" : shaking ? "Unwrapping the gift" : "Open the gift"}
+        disabled={open || shaking}
+        onClick={openGift}
         className="group relative mt-14 block h-[15.5rem] w-[13rem] [perspective:1000px] sm:h-[16.5rem] sm:w-[14rem]"
       >
         <motion.div
           className="absolute inset-0 [transform-style:preserve-3d]"
-          animate={open ? { scale: reduce ? 1 : 0.9, opacity: reduce ? 1 : 0.42, y: reduce ? 0 : 8, rotateX: reduce ? 0 : 10 } : { scale: 1, opacity: 1, y: 0, rotateX: 0 }}
-          transition={T(0.5, 0.6)}
+          animate={
+            shaking
+              ? { scale: 1, opacity: 1, y: 0, rotateX: 0, x: [0, -7, 7, -5, 5, -2, 0], rotate: [0, -1.8, 1.8, -1.2, 1.2, 0, 0] }
+              : open
+                ? { scale: reduce ? 1 : 0.9, opacity: reduce ? 1 : 0.42, y: reduce ? 0 : 8, rotateX: reduce ? 0 : 10, x: 0, rotate: 0 }
+                : { scale: 1, opacity: 1, y: 0, rotateX: 0, x: 0, rotate: 0 }
+          }
+          transition={
+            shaking
+              ? { duration: 0.44, ease: "easeInOut" }
+              : T(0.5, 0.6)
+          }
         >
           <span aria-hidden className="absolute bottom-[-0.35rem] left-1/2 h-5 w-[11.5rem] -translate-x-1/2 rounded-[50%] bg-fg/20 blur-md" />
 
@@ -148,7 +240,37 @@ export default function GiftBox({ occasion, children, onOpen }: { occasion: Occa
 
           <span aria-hidden className="absolute bottom-[10.4rem] left-1/2 h-[2px] w-12 -translate-x-1/2 rounded-full bg-accent/40 blur-[1px]" />
         </motion.div>
+
+        {open && !reduce &&
+          HEARTS.map((h, i) => (
+            <motion.span
+              key={i}
+              aria-hidden
+              className="pointer-events-none absolute left-1/2 top-[42%] z-20 text-accent"
+              style={{ color: i % 2 ? `rgb(${t.accent2})` : `rgb(${t.accent})` }}
+              initial={{ opacity: 0, x: h.x, y: 0, scale: 0.4, rotate: h.rot }}
+              animate={{ opacity: [0, 1, 1, 0], x: [h.x, h.x + h.drift], y: [0, h.rise], scale: [0.4, 1.05, 0.85], rotate: h.rot + 14 }}
+              transition={{ duration: 1.7, delay: 0.55 + h.delay, ease: "easeOut" }}
+            >
+              <svg viewBox="0 0 24 24" width={h.size} height={h.size} fill="currentColor">
+                <path d="M12 21s-7.5-4.7-7.5-10A4.2 4.2 0 0 1 12 8.2 4.2 4.2 0 0 1 19.5 11c0 5.3-7.5 10-7.5 10Z" />
+              </svg>
+            </motion.span>
+          ))}
       </button>
+
+      {!open && !shaking && (
+        <div className="mt-3 flex flex-col items-center gap-1 text-center">
+          <button
+            type="button"
+            onClick={enableShake}
+            className="text-[11px] font-semibold text-muted underline decoration-dashed underline-offset-4 transition-colors hover:text-accent sm:hidden"
+          >
+            Shake to open
+          </button>
+          {motionMsg && <p className="max-w-[15rem] text-[11px] text-muted">{motionMsg}</p>}
+        </div>
+      )}
 
       {open && children && (
         <motion.div

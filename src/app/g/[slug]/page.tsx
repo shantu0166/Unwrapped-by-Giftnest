@@ -1,13 +1,26 @@
+import GiftLock from "@/components/GiftLock";
 import GiftReveal from "@/components/GiftReveal";
 import Reveal from "@/components/Reveal";
+import ThemeScope from "@/components/ThemeScope";
 import { ButtonLink } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Card";
 import { Empty } from "@/components/ui/States";
 import { templates, type Template } from "@/config/templates";
+import type { Occasion } from "@/config/themes";
+import { EMPTY_EXTRAS, type MoodId } from "@/lib/extras-types";
+import { getExtras } from "@/lib/extras";
 import { getPlan } from "@/lib/plans";
+import type { SoundName } from "@/lib/sound";
 import { getGift } from "@/lib/store";
 
 export const metadata = { title: "You've got a gift", robots: { index: false, follow: false } };
+
+const MOOD_SOUND: Record<MoodId, SoundName> = {
+  birthday: "pop",
+  anniversary: "chime",
+  newyear: "fireworks",
+  thankyou: "chime",
+};
 
 function Expired({ date }: { date?: string }) {
   return (
@@ -65,21 +78,35 @@ export default async function GiftPage({ params }: { params: Promise<{ slug: str
     );
 
   const plan = getPlan(g.plan);
+  const extras = await getExtras(slug).catch(() => EMPTY_EXTRAS);
+  const mood = (extras.mood ?? "newyear") as Occasion;
   const art = { ...t, greeting: `Dear ${g.to_name},`, message: `${g.message} From ${g.from_name}` } as unknown as Template;
 
   return (
-    <main className="relative overflow-x-clip">
-      <span aria-hidden className="pointer-events-none absolute left-1/2 top-24 -z-10 size-[24rem] -translate-x-1/2 rounded-full bg-accent2/45 blur-sm" />
-      <span aria-hidden className="pointer-events-none absolute right-[-6rem] top-64 -z-10 size-72 rounded-full border-[22px] border-soft/70" />
-      <Section className="!max-w-xl !py-12 text-center md:!py-16">
-        <Reveal>
-          <span className="stamp">a parcel for you</span>
-          <h1 className="mt-5 text-4xl leading-[0.95] sm:text-5xl md:text-6xl">{g.to_name}, this is for you</h1>
-        </Reveal>
-        <Reveal variant="seal" delay={140}>
-          <GiftReveal art={art} seed={slug} branded={Boolean(plan?.limits.badge)} />
-        </Reveal>
-      </Section>
-    </main>
+    <ThemeScope occasion={mood} ambient className="relative overflow-x-clip">
+      <main className="relative overflow-x-clip">
+        <span aria-hidden className="pointer-events-none absolute left-1/2 top-24 -z-10 size-[24rem] -translate-x-1/2 rounded-full bg-accent2/45 blur-sm" />
+        <span aria-hidden className="pointer-events-none absolute right-[-6rem] top-64 -z-10 size-72 rounded-full border-[22px] border-soft/70" />
+        <Section className="!max-w-xl !py-12 text-center md:!py-16">
+          <GiftLock unlockAt={extras.unlockAt} toName={g.to_name}>
+            <Reveal>
+              <span className="stamp">a parcel for you</span>
+              <h1 className="mt-5 text-4xl leading-[0.95] sm:text-5xl md:text-6xl">{g.to_name}, this is for you</h1>
+            </Reveal>
+            <Reveal variant="seal" delay={140}>
+              <GiftReveal
+                art={art}
+                seed={slug}
+                slug={slug}
+                branded={Boolean(plan?.limits.badge)}
+                occasion={mood}
+                moodSound={MOOD_SOUND[extras.mood ?? "newyear"]}
+                timeline={extras.timeline}
+              />
+            </Reveal>
+          </GiftLock>
+        </Section>
+      </main>
+    </ThemeScope>
   );
 }

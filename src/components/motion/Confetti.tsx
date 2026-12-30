@@ -6,6 +6,7 @@ const shapes = {
   dot: "rounded-full",
   strip: "rounded-[2px]",
   petal: "rounded-[100%_2px_100%_2px]",
+  sparkle: "rotate-45 rounded-[2px]",
 };
 
 export default function Confetti({

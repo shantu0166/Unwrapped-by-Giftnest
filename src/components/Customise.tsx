@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { expiryLabel, featureAllowed, formatPrice, getPlan, planAllowsTheme, planFeatures, plans, type PlanId } from "@/lib/plans";
+import { MOODS, MOOD_LABELS, type MoodId, type TimelineItem } from "@/lib/extras-types";
 import type { Template } from "@/config/templates";
 import TemplateArt from "./TemplateArt";
 import { Button } from "./ui/Button";
@@ -51,10 +52,29 @@ export default function Customise({ t }: { t: Template }) {
   const router = useRouter();
   const reduce = useReducedMotion();
   const [f, setF] = useState<{ to: string; from: string; message: string; plan: PlanId }>({ to: "", from: "", message: t.message as string, plan: "free" });
+  const [mood, setMood] = useState<MoodId | "">("");
+  const [unlockAt, setUnlockAt] = useState("");
+  const [timeline, setTimeline] = useState<TimelineItem[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const bind = (k: "to" | "from" | "message") => ({ value: f[k], onChange: (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value }) });
-  const done = (slug: string) => router.push(`/success/${slug}`);
+  const done = (slug: string) => {
+    try {
+      const ms = unlockAt ? Date.parse(unlockAt) : Number.NaN;
+      const memories = timeline
+        .filter((m) => m.date.trim() && m.title.trim())
+        .map((m) => ({ date: m.date.trim(), title: m.title.trim(), note: m.note.trim(), photoUrl: m.photoUrl.trim() }));
+      window.sessionStorage.setItem(
+        `giftnest:extras:${slug}`,
+        JSON.stringify({ unlockAt: Number.isFinite(ms) ? new Date(ms).toISOString() : null, mood: mood || null, timeline: memories }),
+      );
+    } catch {
+      /* extras are optional */
+    }
+    router.push(`/success/${slug}`);
+  };
+  const setMemory = (i: number, key: keyof TimelineItem, value: string) =>
+    setTimeline(timeline.map((m, idx) => (idx === i ? { ...m, [key]: value } : m)));
   const stop = (e: unknown) => { setError((e as Error).message); setBusy(false); };
 
   const selectedPlan = getPlan(f.plan) ?? plans[0];
@@ -140,6 +160,53 @@ export default function Customise({ t }: { t: Template }) {
         <label className={label}>Their name<input required maxLength={40} className={input} {...bind("to")} /></label>
         <label className={label}>Your name<input required maxLength={40} className={input} {...bind("from")} /></label>
         <label className={label}>Message<textarea required maxLength={280} rows={3} className={`${input} resize-y`} {...bind("message")} /></label>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className={label}>
+            Mood theme
+            <select className={input} value={mood} onChange={(e) => setMood(e.target.value as MoodId | "")}>
+              <option value="">Classic New Year</option>
+              {MOODS.map((m) => (
+                <option key={m} value={m}>{MOOD_LABELS[m]}</option>
+              ))}
+            </select>
+          </label>
+          <label className={label}>
+            Unlock on (optional)
+            <input type="datetime-local" className={input} value={unlockAt} onChange={(e) => setUnlockAt(e.target.value)} />
+          </label>
+        </div>
+        <p className="-mt-2 text-xs leading-relaxed text-muted">
+          A mood changes the gift page colours, floating particles and unwrap sound. Set an unlock time to keep the box sealed until then.
+        </p>
+
+        <fieldset className="paper-inner rounded-[1rem] p-4">
+          <legend className="px-1 text-xs font-bold uppercase tracking-[0.18em] text-muted">Memory timeline (optional)</legend>
+          <p className="mt-1 text-xs leading-relaxed text-muted">Add up to 8 moments for the gift page. Photos need a public https image link.</p>
+          {timeline.length > 0 && (
+            <div className="mt-3 grid gap-3">
+              {timeline.map((m, i) => (
+                <div key={i} className="grid gap-2 rounded-[0.8rem] border border-fg/10 bg-surface p-3 sm:grid-cols-2">
+                  <input aria-label={`Memory ${i + 1} date`} placeholder="Date (e.g. 14 Feb 2025)" maxLength={40} className={input} value={m.date} onChange={(e) => setMemory(i, "date", e.target.value)} />
+                  <input aria-label={`Memory ${i + 1} title`} placeholder="Title" maxLength={80} className={input} value={m.title} onChange={(e) => setMemory(i, "title", e.target.value)} />
+                  <input aria-label={`Memory ${i + 1} note`} placeholder="A line about it (optional)" maxLength={180} className={`${input} sm:col-span-2`} value={m.note} onChange={(e) => setMemory(i, "note", e.target.value)} />
+                  <input aria-label={`Memory ${i + 1} photo link`} placeholder="Photo https link (optional)" maxLength={600} className={`${input} sm:col-span-2`} value={m.photoUrl} onChange={(e) => setMemory(i, "photoUrl", e.target.value)} />
+                  <button type="button" onClick={() => setTimeline(timeline.filter((_, idx) => idx !== i))} className="justify-self-start text-xs text-muted underline decoration-dashed underline-offset-4 transition-colors hover:text-accent">
+                    Remove memory
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+          <button
+            type="button"
+            disabled={timeline.length >= 8}
+            onClick={() => setTimeline([...timeline, { date: "", title: "", note: "", photoUrl: "" }])}
+            className="mt-3 text-xs font-bold uppercase tracking-[0.16em] text-accent underline decoration-dashed underline-offset-4 disabled:opacity-40"
+          >
+            + Add a memory
+          </button>
+        </fieldset>
 
         <fieldset>
           <legend className={label}>Plan</legend>

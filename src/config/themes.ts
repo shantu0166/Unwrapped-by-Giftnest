@@ -4,7 +4,7 @@ type Theme = {
   accent: string; accent2: string; soft: string; onaccent: string;
   font: "fraunces";
   confetti: string[];
-  shape: "dot" | "strip" | "petal";
+  shape: "dot" | "strip" | "petal" | "sparkle";
   live: boolean;
 };
 
@@ -25,6 +25,7 @@ export const themes = {
   diwali: t("Diwali", marigold, coral, ["#FFB627", "#FF4B3E", "#FFE08A", "#F6EFE4"], "dot"),
   birthday: t("Birthday", "255 75 62", "255 182 39", ["#FF4B3E", "#FFB627", "#BFD8B8", "#FFE08A"], "strip"),
   anniversary: t("Anniversary", "196 86 62", "255 182 39", ["#C4563E", "#FFB627", "#F6EFE4"], "petal"),
+  thankyou: t("Thank You", "78 140 112", "242 168 59", ["#4E8C70", "#F2A83B", "#BFD8B8", "#F6EFE4"], "sparkle"),
 } satisfies Record<string, Theme>;
 
 export type Occasion = keyof typeof themes;
