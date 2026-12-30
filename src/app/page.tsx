@@ -2,7 +2,10 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import Countdown from "@/components/Countdown";
+import CountUp from "@/components/motion/CountUp";
+import FloatingGiftBox from "@/components/motion/FloatingGiftBox";
 import GiftBox from "@/components/motion/GiftBox";
+import RibbonUntie from "@/components/motion/RibbonUntie";
 import Magnetic from "@/components/motion/Magnetic";
 import Parallax from "@/components/motion/Parallax";
 import ProximityHeading from "@/components/motion/ProximityHeading";
@@ -50,6 +53,8 @@ export default function Page() {
           <Parallax speed={0.2} className="absolute bottom-[4%] left-[38%] hidden lg:block">
             <span className="block h-44 w-72 -rotate-6 rounded-paper bg-soft/60" />
           </Parallax>
+          <FloatingGiftBox className="left-[3%] top-[48%] opacity-90" speed={0.24} rotate={-9} scale={0.9} delay={0.5} />
+          <FloatingGiftBox className="right-[4%] top-[16%] opacity-90" speed={-0.16} rotate={8} scale={0.78} delay={0.7} />
           <span className="dotted-paper absolute inset-x-0 top-0 h-44 opacity-40" />
         </div>
 
@@ -91,10 +96,28 @@ export default function Page() {
                   </li>
                 ))}
               </ul>
+
+              <Reveal delay={460} className="mt-8">
+                <dl className="flex flex-wrap gap-x-8 gap-y-4">
+                  {[
+                    [6, "paper-craft cards"],
+                    [3, "simple plans"],
+                    [1, "link to send"],
+                  ].map(([n, label]) => (
+                    <div key={label} className="flex items-baseline gap-2">
+                      <dt className="font-display text-3xl font-semibold leading-none text-accent">
+                        <CountUp to={n as number} pad={2} />
+                      </dt>
+                      <dd className="text-xs font-semibold leading-tight text-muted">{label}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </Reveal>
             </div>
 
             <Reveal variant="seal" delay={180} className="relative z-0">
               <div className="relative mx-auto flex w-full max-w-[25rem] flex-col items-center pb-4">
+                <RibbonUntie className="-top-4" />
                 <span aria-hidden className="stamp absolute left-0 top-4 z-20 -rotate-6">hand-wrapped</span>
                 <span aria-hidden className="stamp absolute bottom-24 right-0 z-20 rotate-3">free to start</span>
                 <Parallax speed={0.12} className="pointer-events-none absolute inset-x-6 top-24 -z-10 h-[20rem]">

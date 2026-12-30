@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import GiftBox from "@/components/motion/GiftBox";
+import Reveal from "@/components/Reveal";
 import TemplateArt from "@/components/TemplateArt";
 import { ButtonLink } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Card";
@@ -16,7 +17,7 @@ export default async function Preview({ params }: { params: Promise<{ id: string
       <Section className="!py-10 md:!py-16">
         <Link href="/occasions/newyear" className="text-xs font-bold uppercase tracking-[0.2em] text-muted transition-colors hover:text-accent">← All designs</Link>
         <div className="mt-8 grid items-center gap-10 md:grid-cols-[.92fr_1.08fr] md:gap-8">
-          <div className="relative z-10">
+          <Reveal className="relative z-10">
             <span className="stamp">preview · 0{templates.indexOf(t) + 1}</span>
             <h1 className="mt-5 text-5xl sm:text-6xl md:text-7xl">{t.name}</h1>
             <p className="mt-4 max-w-sm text-lg leading-relaxed text-muted">{t.note}. Tap the box to untie the ribbon and see exactly what they'll get.</p>
@@ -25,8 +26,8 @@ export default async function Preview({ params }: { params: Promise<{ id: string
               <ButtonLink href={`/create/${t.id}`}>Personalise this design</ButtonLink>
               <ButtonLink variant="outline" href="/occasions/newyear">See other designs</ButtonLink>
             </div>
-          </div>
-          <div className="relative mx-auto w-full max-w-[26rem]">
+          </Reveal>
+          <Reveal variant="seal" delay={140} className="relative mx-auto w-full max-w-[26rem]">
             <span aria-hidden className="absolute inset-x-4 top-28 -z-10 h-[21rem] rotate-[4deg] rounded-paper bg-accent2/50 shadow-paper" />
             <span aria-hidden className="stamp absolute right-2 top-2 z-20 rotate-3">tap to unwrap</span>
             <div className="relative flex justify-center">
@@ -34,7 +35,7 @@ export default async function Preview({ params }: { params: Promise<{ id: string
                 <div className="mx-auto w-72 max-w-full"><TemplateArt t={t} /></div>
               </GiftBox>
             </div>
-          </div>
+          </Reveal>
         </div>
       </Section>
     </main>

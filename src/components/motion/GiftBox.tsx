@@ -2,7 +2,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useState, type ReactNode } from "react";
 import { themes, type Occasion } from "@/config/themes";
-import Confetti from "./Confetti";
+import { burstConfetti } from "@/lib/celebrate";
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -28,12 +28,13 @@ export default function GiftBox({ occasion, children, onOpen }: { occasion: Occa
           if (open) return;
           setOpen(true);
           onOpen?.();
+          void burstConfetti(t.confetti);
         }}
-        className="group relative mt-14 block h-[15.5rem] w-[13rem] sm:h-[16.5rem] sm:w-[14rem]"
+        className="group relative mt-14 block h-[15.5rem] w-[13rem] [perspective:1000px] sm:h-[16.5rem] sm:w-[14rem]"
       >
         <motion.div
-          className="absolute inset-0"
-          animate={open ? { scale: reduce ? 1 : 0.9, opacity: reduce ? 1 : 0.42, y: reduce ? 0 : 8 } : { scale: 1, opacity: 1, y: 0 }}
+          className="absolute inset-0 [transform-style:preserve-3d]"
+          animate={open ? { scale: reduce ? 1 : 0.9, opacity: reduce ? 1 : 0.42, y: reduce ? 0 : 8, rotateX: reduce ? 0 : 10 } : { scale: 1, opacity: 1, y: 0, rotateX: 0 }}
           transition={T(0.5, 0.6)}
         >
           <span aria-hidden className="absolute bottom-[-0.35rem] left-1/2 h-5 w-[11.5rem] -translate-x-1/2 rounded-[50%] bg-fg/20 blur-md" />
@@ -70,7 +71,7 @@ export default function GiftBox({ occasion, children, onOpen }: { occasion: Occa
             aria-hidden
             className="absolute bottom-[8.95rem] left-1/2 flex h-[2.7rem] w-[12.4rem] items-center overflow-hidden rounded-[0.6rem]"
             style={{ x: "-50%", background: `linear-gradient(160deg, #FFF9EF, ${paper})`, border: `1px solid rgb(${t.fg} / .14)`, boxShadow: `0 10px 16px -10px rgb(27 26 23 / .4), inset 0 1px 0 rgb(255 255 255 / .8)` }}
-            animate={open ? { y: reduce ? 0 : -92, x: "-34%", rotate: reduce ? 0 : -10, opacity: 0 } : { y: 0, x: "-50%", rotate: 0, opacity: 1 }}
+            animate={open ? { y: reduce ? 0 : -92, x: "-34%", rotate: reduce ? 0 : -10, rotateX: reduce ? 0 : -46, rotateZ: reduce ? 0 : -8, opacity: 0 } : { y: 0, x: "-50%", rotate: 0, rotateX: 0, rotateZ: 0, opacity: 1 }}
             transition={T(0.6, 0.85)}
           >
             <span aria-hidden className="dotted-paper absolute inset-0 opacity-40" />
@@ -145,8 +146,6 @@ export default function GiftBox({ occasion, children, onOpen }: { occasion: Occa
           <span aria-hidden className="absolute bottom-[10.4rem] left-1/2 h-[2px] w-12 -translate-x-1/2 rounded-full bg-accent/40 blur-[1px]" />
         </motion.div>
       </button>
-
-      {open && <Confetti colors={t.confetti} shape={t.shape} delay={reduce ? 0 : 0.62} />}
 
       {open && children && (
         <motion.div

@@ -2,6 +2,7 @@ import Link from "next/link";
 import Magnetic from "@/components/motion/Magnetic";
 import Reveal from "@/components/Reveal";
 import ThemeScope from "@/components/ThemeScope";
+import Tilt from "@/components/Tilt";
 import Words from "@/components/motion/Words";
 import { Section } from "@/components/ui/Card";
 import { themes, type Occasion } from "@/config/themes";
@@ -40,6 +41,7 @@ export default function Occasions() {
               <Reveal variant="card" delay={i * 60}>
                 <Magnetic>
                 <Link href={`/occasions/${o}`} className="group block">
+                  <Tilt max={9}>
                   <ThemeScope occasion={o} className="paper-card relative overflow-hidden rounded-paper p-6 pt-7 transition-transform duration-300 group-hover:-translate-y-1">
                     <span aria-hidden className={`tape ${i % 2 ? "tape-soft" : ""} -top-3 left-1/2 w-20 -translate-x-1/2 -rotate-3`} />
                     <span className="stamp stamp-flat">{themes[o].live ? "live now" : "coming soon"}</span>
@@ -51,6 +53,7 @@ export default function Occasions() {
                     </span>
                     <span aria-hidden className="absolute -bottom-10 -right-8 size-28 rounded-full border-[10px] border-accent/20" />
                   </ThemeScope>
+                  </Tilt>
                 </Link>
                 </Magnetic>
               </Reveal>

@@ -1,4 +1,5 @@
 import GiftReveal from "@/components/GiftReveal";
+import Reveal from "@/components/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Card";
 import { Empty } from "@/components/ui/States";
@@ -71,9 +72,13 @@ export default async function GiftPage({ params }: { params: Promise<{ slug: str
       <span aria-hidden className="pointer-events-none absolute left-1/2 top-24 -z-10 size-[24rem] -translate-x-1/2 rounded-full bg-accent2/45 blur-sm" />
       <span aria-hidden className="pointer-events-none absolute right-[-6rem] top-64 -z-10 size-72 rounded-full border-[22px] border-soft/70" />
       <Section className="!max-w-xl !py-12 text-center md:!py-16">
-        <span className="stamp">a parcel for you</span>
-        <h1 className="mt-5 text-4xl leading-[0.95] sm:text-5xl md:text-6xl">{g.to_name}, this is for you</h1>
-        <GiftReveal art={art} seed={slug} branded={Boolean(plan?.limits.badge)} />
+        <Reveal>
+          <span className="stamp">a parcel for you</span>
+          <h1 className="mt-5 text-4xl leading-[0.95] sm:text-5xl md:text-6xl">{g.to_name}, this is for you</h1>
+        </Reveal>
+        <Reveal variant="seal" delay={140}>
+          <GiftReveal art={art} seed={slug} branded={Boolean(plan?.limits.badge)} />
+        </Reveal>
       </Section>
     </main>
   );

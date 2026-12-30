@@ -15,11 +15,30 @@
     --display: var(--font-fraunces), Georgia, "Times New Roman", serif;
   }
   html { background: rgb(var(--bg)); }
-  body { background: rgb(var(--bg)); color: rgb(var(--fg)); overflow-x: clip; }
+  body { background: transparent; color: rgb(var(--fg)); overflow-x: clip; }
   h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 0.98; letter-spacing: -0.035em; font-optical-sizing: auto; text-wrap: balance; }
   h1 { font-variation-settings: "SOFT" 60, "WONK" 1; }
   ::selection { background: rgb(var(--accent)); color: rgb(var(--onaccent)); }
   :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 4px; border-radius: 4px; }
+}
+
+/* Slow ambient gradient wash */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -18%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 42% at 18% 20%, rgb(var(--accent2) / .18), transparent 70%),
+    radial-gradient(34% 38% at 82% 26%, rgb(var(--accent) / .11), transparent 72%),
+    radial-gradient(42% 44% at 56% 86%, rgb(var(--soft) / .42), transparent 72%);
+  animation: ambient-drift 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes ambient-drift {
+  from { transform: translate3d(-2%, -1.5%, 0) scale(1); }
+  to { transform: translate3d(2%, 2%, 0) scale(1.06); }
 }
 
 body::after {
@@ -198,6 +217,7 @@ body::after {
 html.has-fluid-cursor, html.has-fluid-cursor * { cursor: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
+  body::before { animation: none !important; }
   .spin, .float, .sway, .rise, .wiggle, .drift, .marquee-track, .float-y, .char-in, .btn-liquid .liquid-fill { animation: none !important; }
   .tilt-l, .tilt-r, .tilt-l-lg, .tilt-r-lg { transform: none; }
   .skew-target { transform: none; }

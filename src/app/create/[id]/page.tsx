@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Customise from "@/components/Customise";
+import Reveal from "@/components/Reveal";
 import { Section } from "@/components/ui/Card";
 import { templates } from "@/config/templates";
 
@@ -13,14 +14,14 @@ export default async function Create({ params }: { params: Promise<{ id: string 
       <span aria-hidden className="pointer-events-none absolute left-[-10rem] top-24 -z-10 size-96 rounded-full border-[30px] border-accent2/40" />
       <Section className="!py-10 md:!py-16">
         <Link href={`/preview/${t.id}`} className="text-xs font-bold uppercase tracking-[0.2em] text-muted transition-colors hover:text-accent">← Back to preview</Link>
-        <div className="mb-10 mt-6 flex flex-wrap items-end justify-between gap-4">
+        <Reveal className="mb-10 mt-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="stamp">make it yours · {t.name}</span>
             <h1 className="mt-5 text-5xl sm:text-6xl">Wrap it up.</h1>
           </div>
           <p className="max-w-xs text-sm leading-relaxed text-muted">Names, a note and a plan. The preview on the left keeps up as you type.</p>
-        </div>
-        <Customise t={t} />
+        </Reveal>
+        <Reveal delay={120}><Customise t={t} /></Reveal>
       </Section>
     </main>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { motion, useReducedMotion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { expiryLabel, featureAllowed, formatPrice, getPlan, planAllowsTheme, planFeatures, plans, type PlanId } from "@/lib/plans";
@@ -48,6 +49,7 @@ function CheckIcon({ className = "size-4" }: { className?: string }) {
 
 export default function Customise({ t }: { t: Template }) {
   const router = useRouter();
+  const reduce = useReducedMotion();
   const [f, setF] = useState<{ to: string; from: string; message: string; plan: PlanId }>({ to: "", from: "", message: t.message as string, plan: "free" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -58,6 +60,10 @@ export default function Customise({ t }: { t: Template }) {
   const selectedPlan = getPlan(f.plan) ?? plans[0];
   const templateAllowed = planAllowsTheme(selectedPlan, t.id);
   const upgradeForTemplate = plans.find((p) => planAllowsTheme(p, t.id));
+  const steps = ["Design", "Details", "Wrap"] as const;
+  const detailsDone = Boolean(f.to.trim() && f.from.trim() && f.message.trim());
+  const currentStep = detailsDone ? 2 : 1;
+  const progress = (currentStep / (steps.length - 1)) * 100;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -87,9 +93,15 @@ export default function Customise({ t }: { t: Template }) {
       <div className="relative mx-auto w-full max-w-sm md:sticky md:top-24">
         <span aria-hidden className="tape -top-3 left-6 -rotate-6" />
         <span aria-hidden className="tape tape-soft -top-3 right-6 rotate-6" />
-        <div className="tilt-l relative">
+        <motion.div
+          key={f.plan}
+          initial={reduce ? false : { scale: 0.965, rotate: -1.6, opacity: 0.72 }}
+          animate={{ scale: 1, rotate: 0, opacity: 1 }}
+          transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 170, damping: 16, mass: 0.7 }}
+          className="tilt-l relative will-change-transform"
+        >
           <TemplateArt t={shown as unknown as Template} />
-        </div>
+        </motion.div>
         <p className="mt-5 text-center text-xs font-bold uppercase tracking-[0.2em] text-muted">live preview</p>
       </div>
       <form onSubmit={submit} className="grid content-start gap-5 rounded-paper border border-fg/10 bg-surface/70 p-6 shadow-paper sm:p-8">
@@ -98,6 +110,33 @@ export default function Customise({ t }: { t: Template }) {
           <h2 className="mt-4 text-3xl">Add the names</h2>
           <p className="mt-2 text-sm text-muted">The card updates as you type.</p>
         </div>
+        <ol aria-label="Progress" className="relative grid grid-cols-3 gap-2">
+          <span aria-hidden className="absolute left-[16.66%] right-[16.66%] top-[0.95rem] h-[2px] bg-fg/10" />
+          <motion.span
+            aria-hidden
+            className="absolute left-[16.66%] top-[0.95rem] h-[2px] origin-left bg-accent"
+            initial={false}
+            animate={{ width: `${progress * 0.6666}%` }}
+            transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 140, damping: 20 }}
+            style={{ maxWidth: "66.68%" }}
+          />
+          {steps.map((s, i) => {
+            const done = i < currentStep;
+            const active = i === currentStep;
+            return (
+              <li key={s} className="relative z-10 flex flex-col items-center gap-1.5 text-center">
+                <motion.span
+                  animate={reduce ? undefined : active ? { scale: [1, 1.12, 1] } : { scale: 1 }}
+                  transition={reduce ? undefined : active ? { duration: 1.8, repeat: Infinity, ease: "easeInOut" } : { type: "spring", stiffness: 260, damping: 18 }}
+                  className={`grid size-[1.9rem] place-items-center rounded-full border-2 text-[11px] font-bold transition-colors duration-300 ${done ? "border-accent bg-accent text-onaccent" : active ? "border-accent bg-surface text-accent" : "border-fg/20 bg-surface text-muted"}`}
+                >
+                  {done ? <CheckIcon className="size-3.5" /> : i + 1}
+                </motion.span>
+                <span className={`text-[10px] font-bold uppercase tracking-[0.14em] transition-colors duration-300 ${active ? "text-accent" : "text-muted"}`}>{s}</span>
+              </li>
+            );
+          })}
+        </ol>
         <label className={label}>Their name<input required maxLength={40} className={input} {...bind("to")} /></label>
         <label className={label}>Your name<input required maxLength={40} className={input} {...bind("from")} /></label>
         <label className={label}>Message<textarea required maxLength={280} rows={3} className={`${input} resize-y`} {...bind("message")} /></label>

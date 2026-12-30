@@ -4,6 +4,7 @@ import type { Template } from "@/config/templates";
 import { chime } from "./chime";
 import Fortune from "./Fortune";
 import GiftBox from "./motion/GiftBox";
+import Typewriter from "./motion/Typewriter";
 import TemplateArt from "./TemplateArt";
 import Tilt from "./Tilt";
 import { ButtonLink } from "./ui/Button";
@@ -17,6 +18,9 @@ export default function GiftReveal({ art, seed, branded }: { art: Template; seed
         <div className="mx-auto w-72 max-w-full break-words">
           <div className="tilt-l">
             <Tilt><TemplateArt t={art} /></Tilt>
+          </div>
+          <div className="paper-inner mx-auto mt-6 rounded-[1rem] px-4 py-3 text-left">
+            <Typewriter text={art.message} className="font-display text-base leading-relaxed" />
           </div>
           <Fortune seed={seed} />
           <ButtonLink href="/occasions/newyear" className="mt-8">Send one back</ButtonLink>
