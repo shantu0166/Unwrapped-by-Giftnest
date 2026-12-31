@@ -8,6 +8,7 @@ import type { SoundName } from "@/lib/sound";
 import { trackClient } from "@/lib/visitor";
 import Fortune from "./Fortune";
 import GiftReactions from "./GiftReactions";
+import RatingCard from "./RatingCard";
 import GiftBox from "./motion/GiftBox";
 import ScratchMessage from "./ScratchMessage";
 import ShareCard from "./ShareCard";
@@ -53,6 +54,7 @@ export default function GiftReveal({
               <TemplateArt t={art} />
             </Tilt>
           </div>
+          <RatingCard />
           <ScratchMessage text={art.message} seed={seed} />
           <Timeline items={timeline} />
           <Fortune seed={seed} />

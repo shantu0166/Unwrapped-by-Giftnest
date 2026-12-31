@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
 import BrandLink from "@/components/BrandLink";
+import GitHubStarLink from "@/components/GitHubStarLink";
 import MotionProvider from "@/components/MotionProvider";
 import SequenceProvider from "@/components/SequenceProvider";
 import SiteEffects from "@/components/SiteEffects";
@@ -81,6 +82,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <Link href="/refund-policy" className="inline-flex min-h-11 items-center transition-colors hover:text-accent">Refund &amp; Cancellation</Link>
                     <Link href="/occasions" className="inline-flex min-h-11 items-center transition-colors hover:text-accent">Occasions</Link>
                     <Link href="/wrapped" className="inline-flex min-h-11 items-center transition-colors hover:text-accent">Wrapped</Link>
+                    <GitHubStarLink />
                   </div>
                 </div>
               </footer>
