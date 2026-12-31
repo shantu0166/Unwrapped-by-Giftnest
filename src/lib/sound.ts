@@ -2,53 +2,12 @@
 
 export type SoundName = "tick" | "paper" | "swish" | "pop" | "chime" | "fireworks";
 
-const STORAGE_KEY = "giftnest:sound";
-const listeners = new Set<(on: boolean) => void>();
-let enabled = false;
 let ctx: AudioContext | null = null;
 let noiseBuffer: AudioBuffer | null = null;
-let initialized = false;
+let installed = false;
 
 function reducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function readStored() {
-  if (typeof window === "undefined") return false;
-  try {
-    return window.localStorage.getItem(STORAGE_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-export function getSoundEnabled() {
-  if (!initialized && typeof window !== "undefined") {
-    initialized = true;
-    enabled = readStored();
-  }
-  return enabled;
-}
-
-export function setSoundEnabled(on: boolean) {
-  initialized = true;
-  enabled = on;
-  if (typeof window !== "undefined") {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, on ? "1" : "0");
-    } catch {
-      /* storage unavailable */
-    }
-  }
-  if (on) void unlockAudio();
-  listeners.forEach((fn) => fn(on));
-}
-
-export function subscribeSound(fn: (on: boolean) => void) {
-  listeners.add(fn);
-  return () => {
-    listeners.delete(fn);
-  };
 }
 
 function getCtx(): AudioContext | null {
@@ -75,6 +34,29 @@ export async function unlockAudio() {
       /* wait for a gesture */
     }
   }
+}
+
+function installAudioUnlock() {
+  if (installed || typeof window === "undefined") return;
+  installed = true;
+  const unlock = () => {
+    void unlockAudio();
+  };
+  window.addEventListener("pointerdown", unlock, { once: true, passive: true });
+  window.addEventListener("keydown", unlock, { once: true });
+  window.addEventListener("touchstart", unlock, { once: true, passive: true });
+  let last = 0;
+  const onOver = (e: Event) => {
+    const el = (e.target as Element | null)?.closest?.(".paper-card,.liquid-card");
+    if (!el) return;
+    const related = (e as MouseEvent).relatedTarget as Node | null;
+    if (related && el.contains(related)) return;
+    const now = performance.now();
+    if (now - last < 140) return;
+    last = now;
+    playSound("paper");
+  };
+  document.addEventListener("pointerover", onOver, { passive: true });
 }
 
 function noise(c: AudioContext) {
@@ -122,10 +104,11 @@ function burst(c: AudioContext, opts: { dur: number; gain: number; filter: Biqua
 }
 
 export function playSound(name: SoundName) {
-  if (typeof window === "undefined" || reducedMotion() || !getSoundEnabled()) return;
+  if (typeof window === "undefined" || reducedMotion()) return;
+  installAudioUnlock();
   const c = getCtx();
   if (!c) return;
-  if (c.state === "suspended") void c.resume();
+  if (c.state === "suspended") void unlockAudio();
   try {
     switch (name) {
       case "tick":
@@ -155,3 +138,5 @@ export function playSound(name: SoundName) {
     /* audio unavailable */
   }
 }
+
+if (typeof window !== "undefined") installAudioUnlock();

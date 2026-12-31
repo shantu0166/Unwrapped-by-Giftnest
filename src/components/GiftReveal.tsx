@@ -38,7 +38,7 @@ export default function GiftReveal({
   const showExtras = !sequence?.active || sequence.isAtLeast("extras");
   return (
     <>
-      <p className="mt-3 text-muted">{open ? "Scratch the message, flip a fortune, then send a little something back." : "Tap the box to untie the ribbon. Turn your sound on."}</p>
+      <p className="mt-3 text-muted">{open ? "Scratch the message, flip a fortune, then send a little something back." : "Tap the box to untie the ribbon."}</p>
       <GiftBox
         occasion={occasion}
         moodSound={moodSound}

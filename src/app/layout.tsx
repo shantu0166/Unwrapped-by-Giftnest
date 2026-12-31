@@ -5,7 +5,6 @@ import BrandLink from "@/components/BrandLink";
 import MotionProvider from "@/components/MotionProvider";
 import SequenceProvider from "@/components/SequenceProvider";
 import SiteEffects from "@/components/SiteEffects";
-import SoundToggle from "@/components/SoundToggle";
 import ThemeScope from "@/components/ThemeScope";
 import BackgroundFX from "@/components/motion/BackgroundFX";
 import Preloader from "@/components/motion/Preloader";
@@ -49,7 +48,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <SmoothScroll />
             <Preloader />
             <SiteEffects />
-            <SoundToggle />
             <RibbonScroll />
             <ThemeScope occasion="newyear" className="relative flex min-h-dvh flex-col overflow-x-clip">
               <nav className="sticky top-0 z-50 border-b border-fg/10 bg-bg/85 backdrop-blur-md">
