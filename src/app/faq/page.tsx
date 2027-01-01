@@ -106,7 +106,7 @@ export default function Faq() {
             .
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <ButtonLink href="/occasions/newyear">Make a gift</ButtonLink>
+            <ButtonLink href="/occasions">Make a gift</ButtonLink>
             <ButtonLink variant="outline" href="/pricing">See plans</ButtonLink>
           </div>
         </Reveal>

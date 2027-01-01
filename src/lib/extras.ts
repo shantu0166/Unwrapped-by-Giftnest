@@ -40,17 +40,27 @@ export async function getExtras(slug: string): Promise<GiftExtras> {
   try {
     const res = await rest(`gift_extras?slug=eq.${encodeURIComponent(slug)}&select=*`, { method: "GET" });
     if (!res.ok) return EMPTY_EXTRAS;
-    const rows = (await res.json()) as Array<{ unlock_at?: string | null; mood?: GiftExtras["mood"] | null; timeline?: unknown }>;
+    const rows = (await res.json()) as Array<{ unlock_at?: string | null; mood?: GiftExtras["mood"] | null; timeline?: unknown; looking_forward?: string | null }>;
     const row = rows[0];
     if (!row) return EMPTY_EXTRAS;
-    return { unlockAt: row.unlock_at ?? null, mood: row.mood ?? null, timeline: cleanTimeline(row.timeline) };
+    return {
+      unlockAt: row.unlock_at ?? null,
+      mood: row.mood ?? null,
+      timeline: cleanTimeline(row.timeline),
+      lookingForward: typeof row.looking_forward === "string" ? row.looking_forward.slice(0, 80) : "",
+    };
   } catch {
     return EMPTY_EXTRAS;
   }
 }
 
 export async function saveExtras(slug: string, extras: GiftExtras): Promise<boolean> {
-  const safe: GiftExtras = { unlockAt: extras.unlockAt, mood: extras.mood, timeline: cleanTimeline(extras.timeline) };
+  const safe: GiftExtras = {
+    unlockAt: extras.unlockAt,
+    mood: extras.mood,
+    timeline: cleanTimeline(extras.timeline),
+    lookingForward: typeof extras.lookingForward === "string" ? extras.lookingForward.trim().slice(0, 80) : "",
+  };
   if (!url || !key) {
     memory.extras.set(slug, safe);
     return true;
@@ -59,7 +69,13 @@ export async function saveExtras(slug: string, extras: GiftExtras): Promise<bool
     const res = await rest("gift_extras?on_conflict=slug", {
       method: "POST",
       headers: { apikey: key!, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=representation" },
-      body: JSON.stringify({ slug, unlock_at: safe.unlockAt, mood: safe.mood, timeline: safe.timeline }),
+      body: JSON.stringify({
+        slug,
+        unlock_at: safe.unlockAt,
+        mood: safe.mood,
+        timeline: safe.timeline,
+        ...(safe.lookingForward ? { looking_forward: safe.lookingForward } : {}),
+      }),
     });
     return res.ok;
   } catch {

@@ -86,7 +86,7 @@ function buildSlides(s: WrappedStats): Slide[] {
     {
       eyebrow: "favourite occasion",
       title: s.topOccasion ? `Most of your love went to ${topLabel}.` : "Every occasion is a good one.",
-      body: s.topOccasion ? `Your gift pages floated in the ${topLabel} palette.` : "Birthdays, anniversaries, new years and thank-yous all count.",
+      body: s.topOccasion ? `Your gift pages floated in the ${topLabel} palette.` : "Every occasion counts — birthdays, thank-yous, love and everything between.",
       big: s.topOccasion ? topLabel : String(s.year),
       bigLabel: s.topOccasion ? "top occasion" : "your year",
       accent: ACCENTS[5],
@@ -196,7 +196,7 @@ export default function WrappedExperience({ year, preview = "" }: { year: number
       a.download = `giftnest-wrapped-${year}.png`;
       a.click();
       setMsg("Story image saved at 1080 x 1920.");
-      void trackClient("shared", { occasion: "newyear", meta: { channel: "wrapped_story", year } });
+      void trackClient("shared", { occasion: "birthday", meta: { channel: "wrapped_story", year } });
     } catch {
       setMsg("Couldn't create the story image. Try a screenshot instead.");
     } finally {
@@ -224,7 +224,7 @@ export default function WrappedExperience({ year, preview = "" }: { year: number
         a.click();
         setMsg("Story image saved — share it on WhatsApp or Instagram.");
       }
-      void trackClient("shared", { occasion: "newyear", meta: { channel: "wrapped_story", year } });
+      void trackClient("shared", { occasion: "birthday", meta: { channel: "wrapped_story", year } });
     } catch (e) {
       if ((e as Error).name !== "AbortError") setMsg("Couldn't share right now. Try saving the image.");
     } finally {
@@ -429,7 +429,7 @@ export default function WrappedExperience({ year, preview = "" }: { year: number
           >
             Share
           </button>
-          <ButtonLink variant="outline" href="/occasions/newyear">Wrap a gift</ButtonLink>
+          <ButtonLink variant="outline" href="/occasions">Wrap a gift</ButtonLink>
         </div>
         {msg && (
           <p role="status" className="mx-auto mt-3 max-w-sm text-xs leading-relaxed text-muted">

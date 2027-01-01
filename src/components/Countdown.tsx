@@ -97,8 +97,8 @@ export default function Countdown({
 
   if (left === null) return <div ref={rootRef} className={className || "h-24"} />;
 
-  const heading = doneTitle ?? "Happy New Year";
-  const sub = doneSubtitle ?? "2027 is here · celebrate warmly";
+  const heading = doneTitle ?? "The moment is here";
+  const sub = doneSubtitle ?? "Celebrate warmly";
 
   if (!left) {
     return (

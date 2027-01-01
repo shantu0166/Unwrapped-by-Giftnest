@@ -56,7 +56,7 @@ export default function Plans() {
                     <Waitlist plan={p.name} />
                   </div>
                 ) : (
-                  <ButtonLink href="/occasions/newyear" variant="outline" className="mt-6 w-full">
+                  <ButtonLink href="/occasions" variant="outline" className="mt-6 w-full">
                     {p.price === 0 ? "Start free" : `Get ${p.name}`}
                   </ButtonLink>
                 )}

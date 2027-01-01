@@ -101,10 +101,10 @@ export function demoWrapped(year: number): WrappedStats {
     reactions: 5,
     reactionBreakdown: { heart: 3, clap: 1, laugh: 1 },
     planPurchased: 1,
-    topOccasion: "newyear",
+    topOccasion: "birthday",
     occasions: [
-      { occasion: "newyear", count: 9 },
-      { occasion: "birthday", count: 4 },
+      { occasion: "birthday", count: 9 },
+      { occasion: "anniversary", count: 4 },
     ],
     plans: { free: 3, plus: 1 },
     preview: true,

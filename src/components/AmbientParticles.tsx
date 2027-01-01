@@ -1,25 +1,25 @@
 "use client";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { DEFAULT_OCCASION, OCCASION_IDS } from "@/config/occasions";
 import { themes, type Occasion } from "@/config/themes";
 
 type Particle = { x: number; y: number; vx: number; vy: number; size: number; rot: number; vr: number; phase: number; kind: number; color: string };
 
-const OCCASIONS: Occasion[] = ["newyear", "sankranti", "valentine", "holi", "rakhi", "diwali", "birthday", "anniversary", "thankyou"];
-
 function stylesFor(occasion: Occasion) {
   switch (occasion) {
-    case "valentine":
     case "anniversary":
+    case "love":
       return { kind: "petal" as const, count: 16 };
-    case "holi":
-      return { kind: "dot" as const, count: 20 };
-    case "diwali":
+    case "festival":
+    case "friendship":
+      return { kind: "dot" as const, count: 18 };
     case "birthday":
     case "thankyou":
+    case "congratulations":
+    case "getwell":
       return { kind: "sparkle" as const, count: 18 };
-    case "sankranti":
-    case "rakhi":
+    case "apology":
       return { kind: "petal" as const, count: 14 };
     default:
       return { kind: "snow" as const, count: 16 };
@@ -29,8 +29,8 @@ function stylesFor(occasion: Occasion) {
 export default function AmbientParticles({ paused = false }: { paused?: boolean }) {
   const pathname = usePathname();
   const match = pathname.match(/^\/occasions\/([^/]+)/);
-  const [mood, setMood] = useState<Occasion>("newyear");
-  const occasion = (match && OCCASIONS.includes(match[1] as Occasion) ? (match[1] as Occasion) : mood) as Occasion;
+  const [mood, setMood] = useState<Occasion>(DEFAULT_OCCASION);
+  const occasion = (match && (OCCASION_IDS as readonly string[]).includes(match[1]) ? (match[1] as Occasion) : mood) as Occasion;
   const [active, setActive] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pausedRef = useRef(paused);
@@ -49,7 +49,7 @@ export default function AmbientParticles({ paused = false }: { paused?: boolean 
   useEffect(() => {
     const read = () => {
       const v = document.querySelector("[data-ambient-occasion]")?.getAttribute("data-ambient-occasion");
-      setMood(v && OCCASIONS.includes(v as Occasion) ? (v as Occasion) : "newyear");
+      setMood(v && (OCCASION_IDS as readonly string[]).includes(v) ? (v as Occasion) : DEFAULT_OCCASION);
     };
     read();
     const id = window.setTimeout(read, 60);

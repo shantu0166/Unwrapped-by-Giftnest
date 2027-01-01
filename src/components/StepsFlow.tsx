@@ -16,7 +16,7 @@ import Reveal from "./Reveal";
 import { Card } from "./ui/Card";
 
 const steps = [
-  ["01", "Pick a card", "Choose from six paper-craft designs — wax seals, hand-tied bows and marigold garlands."],
+  ["01", "Pick a card", "Choose a paper-craft design for the occasion — birthdays, anniversaries, thank-yous and more."],
   ["02", "Make it theirs", "Add their name, your name and a note. The card updates live as you type."],
   ["03", "Send the link", "Share it on WhatsApp. They tap the box, the ribbon slips off and the gift unfolds."],
 ] as const;
@@ -29,9 +29,9 @@ const PAPERS = [
 ] as const;
 
 const MESSAGES = [
-  "Happy New Year, Aanya!",
-  "You made my whole year.",
-  "Here's to a bright 2027!",
+  "Happy Birthday, Aanya!",
+  "Thank you for everything.",
+  "Here's to so many more!",
 ] as const;
 
 type Point = { x: number; y: number };

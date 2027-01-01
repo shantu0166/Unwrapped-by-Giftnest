@@ -1,8 +1,8 @@
 export const site = {
   name: "GiftNest",
   tagline: "Unwrapped with love",
-  title: "GiftNest – Gifts, unwrapped with love",
-  description: "GiftNest – Gifts, unwrapped with love. Hand-cut digital gifts you personalise and send on WhatsApp. Free to start.",
+  title: "GiftNest – Digital gifts for every occasion",
+  description: "Send a gift that feels personal, for any moment. Hand-cut digital gift cards you personalise and send on WhatsApp. Free to start.",
 };
 
 const fallbackUrl = "https://giftnest.app";

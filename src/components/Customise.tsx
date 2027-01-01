@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { expiryLabel, featureAllowed, formatPrice, getPlan, planAllowsTheme, planFeatures, planForTheme, plans, type PlanId } from "@/lib/plans";
-import { MOODS, MOOD_LABELS, type MoodId, type TimelineItem } from "@/lib/extras-types";
+import type { TimelineItem } from "@/lib/extras-types";
 import { trackClient } from "@/lib/visitor";
-import type { Template } from "@/config/templates";
+import { DEFAULT_OCCASION, LOOKING_FORWARD_PROMPTS, OCCASION_IDS, OCCASION_LABELS, type Occasion } from "@/config/occasions";
+import { defaultTemplateFor, templates, type Template } from "@/config/templates";
 import TemplateArt from "./TemplateArt";
 import { Button } from "./ui/Button";
 
@@ -62,12 +63,21 @@ export default function Customise({ t, initialPlan }: { t: Template; initialPlan
       plan: requested && !requested.comingSoon ? requested.id : "free",
     };
   });
-  const [mood, setMood] = useState<MoodId | "">("");
+  const [lookingForward, setLookingForward] = useState("");
+  const [templateId, setTemplateId] = useState(t.id);
+  const [occasion, setOccasion] = useState<Occasion>(t.occasion ?? DEFAULT_OCCASION);
   const [unlockAt, setUnlockAt] = useState("");
   const [timeline, setTimeline] = useState<TimelineItem[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const active = templates.find((x) => x.id === templateId) ?? t;
   const bind = (k: "to" | "from" | "message") => ({ value: f[k], onChange: (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value }) });
+  function chooseOccasion(next: Occasion) {
+    setOccasion(next);
+    const nextTemplate = defaultTemplateFor(next);
+    setTemplateId(nextTemplate.id);
+    setF((prev) => ({ ...prev, message: nextTemplate.message }));
+  }
   const done = (slug: string) => {
     try {
       const ms = unlockAt ? Date.parse(unlockAt) : Number.NaN;
@@ -76,14 +86,19 @@ export default function Customise({ t, initialPlan }: { t: Template; initialPlan
         .map((m) => ({ date: m.date.trim(), title: m.title.trim(), note: m.note.trim(), photoUrl: m.photoUrl.trim() }));
       window.sessionStorage.setItem(
         `giftnest:extras:${slug}`,
-        JSON.stringify({ unlockAt: Number.isFinite(ms) ? new Date(ms).toISOString() : null, mood: mood || null, timeline: memories }),
+        JSON.stringify({
+          unlockAt: Number.isFinite(ms) ? new Date(ms).toISOString() : null,
+          mood: occasion,
+          timeline: memories,
+          lookingForward: lookingForward.trim() || null,
+        }),
       );
     } catch {
       /* extras are optional */
     }
-    void trackClient("created", { giftId: slug, occasion: "newyear", meta: { plan: f.plan, template: t.id } });
+    void trackClient("created", { giftId: slug, occasion, meta: { plan: f.plan, template: active.id } });
     if (selectedPlan.price > 0) {
-      void trackClient("plan_purchased", { giftId: slug, occasion: "newyear", meta: { plan: f.plan, amount: selectedPlan.price } });
+      void trackClient("plan_purchased", { giftId: slug, occasion, meta: { plan: f.plan, amount: selectedPlan.price } });
     }
     router.push(`/success/${slug}`);
   };
@@ -92,8 +107,8 @@ export default function Customise({ t, initialPlan }: { t: Template; initialPlan
   const stop = (e: unknown) => { setError((e as Error).message); setBusy(false); };
 
   const selectedPlan = getPlan(f.plan) ?? plans[0];
-  const templateAllowed = planAllowsTheme(selectedPlan, t.id);
-  const upgradeForTemplate = planForTheme(t.id);
+  const templateAllowed = planAllowsTheme(selectedPlan, active.id);
+  const upgradeForTemplate = planForTheme(active.id);
   const steps = ["Design", "Details", "Wrap"] as const;
   const detailsDone = Boolean(f.to.trim() && f.from.trim() && f.message.trim());
   const currentStep = detailsDone ? 2 : 1;
@@ -105,7 +120,7 @@ export default function Customise({ t, initialPlan }: { t: Template; initialPlan
     setBusy(true);
     setError("");
     try {
-      const order = await post("/api/order", { ...f, template: t.id });
+      const order = await post("/api/order", { ...f, template: active.id });
       if (order.slug) return done(order.slug);
       // TODO(payments): Connect the payment provider checkout here. The server
       // keeps the gift pending until the provider's payment is verified.
@@ -120,7 +135,7 @@ export default function Customise({ t, initialPlan }: { t: Template; initialPlan
     }
   }
 
-  const shown = { ...t, greeting: f.to ? `Dear ${f.to},` : t.greeting, message: `${f.message}${f.from ? ` From ${f.from}` : ""}` };
+  const shown = { ...active, greeting: f.to ? `Dear ${f.to},` : active.greeting, message: `${f.message}${f.from ? ` From ${f.from}` : ""}` };
 
   return (
     <div className="grid items-start gap-10 md:grid-cols-[1.02fr_.98fr] md:gap-12">
@@ -174,14 +189,24 @@ export default function Customise({ t, initialPlan }: { t: Template; initialPlan
         <label className={label}>Their name<input required maxLength={40} className={input} {...bind("to")} /></label>
         <label className={label}>Your name<input required maxLength={40} className={input} {...bind("from")} /></label>
         <label className={label}>Message<textarea required maxLength={280} rows={3} className={`${input} resize-y`} {...bind("message")} /></label>
+        <label className={label}>
+          {LOOKING_FORWARD_PROMPTS[occasion]}
+          <span className="text-xs font-normal text-muted">(optional)</span>
+          <input
+            maxLength={80}
+            className={input}
+            placeholder="e.g. a trip to Goa, a new home, quieter mornings"
+            value={lookingForward}
+            onChange={(e) => setLookingForward(e.target.value)}
+          />
+        </label>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <label className={label}>
-            Mood theme
-            <select className={input} value={mood} onChange={(e) => setMood(e.target.value as MoodId | "")}>
-              <option value="">Classic New Year</option>
-              {MOODS.map((m) => (
-                <option key={m} value={m}>{MOOD_LABELS[m]}</option>
+            Occasion
+            <select className={input} value={occasion} onChange={(e) => chooseOccasion(e.target.value as Occasion)}>
+              {OCCASION_IDS.map((o) => (
+                <option key={o} value={o}>{OCCASION_LABELS[o]}</option>
               ))}
             </select>
           </label>
@@ -191,7 +216,7 @@ export default function Customise({ t, initialPlan }: { t: Template; initialPlan
           </label>
         </div>
         <p className="-mt-2 text-xs leading-relaxed text-muted">
-          A mood changes the gift page colours, floating particles and unwrap sound. Set an unlock time to keep the box sealed until then.
+          Your occasion switches to a matching card and changes the gift page colours, floating particles and unwrap sound. Set an unlock time to keep the box sealed until then.
         </p>
 
         <fieldset className="paper-inner rounded-[1rem] p-4">
@@ -292,7 +317,7 @@ export default function Customise({ t, initialPlan }: { t: Template; initialPlan
               <span className="flex items-start gap-2">
                 <LockIcon className="mt-0.5 size-3.5 shrink-0" />
                 <span>
-                  <strong className="font-semibold">{t.name} is a {upgradeForTemplate.name} design and isn&apos;t included on Free.</strong>{" "}
+                  <strong className="font-semibold">{active.name} is a {upgradeForTemplate.name} design and isn&apos;t included on Free.</strong>{" "}
                   {upgradeForTemplate.comingSoon ? `${upgradeForTemplate.name} is coming soon.` : `Switch to ${upgradeForTemplate.name} below to send it.`} Pick a Free design, or join the waitlist.
                 </span>
               </span>
@@ -304,7 +329,7 @@ export default function Customise({ t, initialPlan }: { t: Template; initialPlan
                   Join {upgradeForTemplate.name} waitlist
                 </Link>
                 <Link
-                  href="/occasions/newyear"
+                  href={`/occasions/${active.occasion}`}
                   className="inline-flex min-h-11 items-center rounded-[0.7rem] border-2 border-accent/40 bg-surface px-3 text-[11px] font-bold uppercase tracking-[0.1em] text-accent transition-colors hover:border-accent"
                 >
                   Pick a Free design

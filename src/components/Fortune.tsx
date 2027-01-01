@@ -15,7 +15,7 @@ export default function Fortune({ seed }: { seed: string }) {
     f.addColorStop(0, "#FF4B3E"); f.addColorStop(0.55, "#FFB627"); f.addColorStop(1, "#BFD8B8");
     g.fillStyle = f; g.fillRect(0, 0, 300, 100);
     g.fillStyle = "#1B1A17"; g.font = "bold 17px sans-serif"; g.textAlign = "center";
-    g.fillText("Scratch for your 2027 fortune", 150, 56);
+    g.fillText("Scratch for a little fortune", 150, 56);
   }, []);
 
   const scratch = (e: PointerEvent<HTMLCanvasElement>) => {

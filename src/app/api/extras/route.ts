@@ -69,6 +69,17 @@ export async function POST(req: Request) {
     return fail((e as Error).message);
   }
 
+  let lookingForward = "";
+  const rawWish = typeof b.lookingForward === "string" ? b.lookingForward.trim() : b.lookingForward;
+  if (rawWish !== undefined && rawWish !== null && rawWish !== "") {
+    if (typeof rawWish !== "string") return fail("Invalid wish.");
+    try {
+      lookingForward = clean(rawWish, 80);
+    } catch (e) {
+      return fail((e as Error).message);
+    }
+  }
+
   try {
     const gift = await getGift(slug);
     if (!gift) return fail("Gift not found.", 404);
@@ -76,7 +87,7 @@ export async function POST(req: Request) {
     return fail("Couldn't reach the gift store.", 503);
   }
 
-  const ok = await saveExtras(slug, { unlockAt, mood, timeline });
+  const ok = await saveExtras(slug, { unlockAt, mood, timeline, lookingForward });
   if (!ok) return fail("Couldn't save extras right now.", 503);
   return Response.json({ ok: true });
 }

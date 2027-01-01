@@ -28,7 +28,7 @@ export default function About() {
             <p>GiftNest is free to start. Plus and Premium are in the works — with more themes, photos, music and longer-lived links — and you can join the waitlist from the pricing page whenever you are ready.</p>
           </div>
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="/occasions/newyear">Make a gift</ButtonLink>
+            <ButtonLink href="/occasions">Make a gift</ButtonLink>
             <ButtonLink variant="outline" href="/faq">Read the FAQ</ButtonLink>
           </div>
         </Reveal>

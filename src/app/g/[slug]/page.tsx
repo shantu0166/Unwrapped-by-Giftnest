@@ -7,10 +7,11 @@ import ThemeScope from "@/components/ThemeScope";
 import { ButtonLink } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Card";
 import { Empty } from "@/components/ui/States";
+import { isOccasion } from "@/config/occasions";
 import { absoluteUrl } from "@/config/site";
 import { templates, type Template } from "@/config/templates";
 import type { Occasion } from "@/config/themes";
-import { EMPTY_EXTRAS, type MoodId } from "@/lib/extras-types";
+import { EMPTY_EXTRAS } from "@/lib/extras-types";
 import { getExtras } from "@/lib/extras";
 import { getPlan } from "@/lib/plans";
 import type { SoundName } from "@/lib/sound";
@@ -30,11 +31,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-const MOOD_SOUND: Record<MoodId, SoundName> = {
+const OCCASION_SOUND: Record<Occasion, SoundName> = {
   birthday: "pop",
   anniversary: "chime",
-  newyear: "fireworks",
   thankyou: "chime",
+  congratulations: "pop",
+  festival: "fireworks",
+  friendship: "pop",
+  love: "chime",
+  apology: "chime",
+  getwell: "chime",
+  newyear: "fireworks",
 };
 
 function Expired({ date }: { date?: string }) {
@@ -50,7 +57,7 @@ function Expired({ date }: { date?: string }) {
             Some surprises have a season. This link closed{date ? ` on ${date}` : ""}, but the thought still counts.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <ButtonLink href="/occasions/newyear">Wrap a new gift</ButtonLink>
+            <ButtonLink href="/occasions">Wrap a new gift</ButtonLink>
             <ButtonLink variant="outline" href="/">Back home</ButtonLink>
           </div>
         </div>
@@ -69,7 +76,7 @@ export default async function GiftPage({ params }: { params: Promise<{ slug: str
       <main>
         <Empty title="This gift isn't available">
           <p className="text-muted">The link may be incomplete or expired.</p>
-          <ButtonLink href="/occasions/newyear">Make a gift</ButtonLink>
+          <ButtonLink href="/occasions">Make a gift</ButtonLink>
         </Empty>
       </main>
     );
@@ -87,14 +94,14 @@ export default async function GiftPage({ params }: { params: Promise<{ slug: str
       <main>
         <Empty title="This gift isn't available">
           <p className="text-muted">This gift is still waiting to be wrapped and paid for.</p>
-          <ButtonLink href="/occasions/newyear">Make a gift</ButtonLink>
+          <ButtonLink href="/occasions">Make a gift</ButtonLink>
         </Empty>
       </main>
     );
 
   const plan = getPlan(g.plan);
   const extras = await getExtras(slug).catch(() => EMPTY_EXTRAS);
-  const mood = (extras.mood ?? "newyear") as Occasion;
+  const mood = isOccasion(extras.mood) ? extras.mood : t.occasion;
   const art = { ...t, greeting: `Dear ${g.to_name},`, message: `${g.message} From ${g.from_name}` } as unknown as Template;
 
   return (
@@ -115,8 +122,9 @@ export default async function GiftPage({ params }: { params: Promise<{ slug: str
                 slug={slug}
                 branded={Boolean(plan?.limits.badge)}
                 occasion={mood}
-                moodSound={MOOD_SOUND[extras.mood ?? "newyear"]}
+                moodSound={OCCASION_SOUND[mood]}
                 timeline={extras.timeline}
+                lookingForward={extras.lookingForward}
               />
             </Reveal>
           </GiftLock>

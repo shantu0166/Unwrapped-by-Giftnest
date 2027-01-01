@@ -36,7 +36,7 @@ export default function WrappedTeaser({ openAt, year, closedYear }: { openAt: nu
         </Reveal>
         <Reveal delay={200}>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <ButtonLink href="/occasions/newyear">Wrap a gift</ButtonLink>
+            <ButtonLink href="/occasions">Wrap a gift</ButtonLink>
             <ButtonLink variant="outline" href="/wrapped">Check Wrapped</ButtonLink>
           </div>
           <p className="mt-4 text-xs text-muted">Want a sneak peek? Preview is available to the GiftNest team.</p>

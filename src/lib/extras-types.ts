@@ -1,12 +1,9 @@
-export const MOODS = ["birthday", "anniversary", "newyear", "thankyou"] as const;
-export type MoodId = (typeof MOODS)[number];
+import { OCCASION_IDS, OCCASION_LABELS, type Occasion } from "@/config/occasions";
 
-export const MOOD_LABELS: Record<MoodId, string> = {
-  birthday: "Birthday",
-  anniversary: "Anniversary",
-  newyear: "New Year",
-  thankyou: "Thank You",
-};
+export const MOODS = OCCASION_IDS;
+export type MoodId = Occasion;
+
+export const MOOD_LABELS = OCCASION_LABELS;
 
 export const REACTIONS = ["heart", "clap", "laugh"] as const;
 export type Reaction = (typeof REACTIONS)[number];
@@ -23,9 +20,10 @@ export type GiftExtras = {
   unlockAt: string | null;
   mood: MoodId | null;
   timeline: TimelineItem[];
+  lookingForward: string;
 };
 
-export const EMPTY_EXTRAS: GiftExtras = { unlockAt: null, mood: null, timeline: [] };
+export const EMPTY_EXTRAS: GiftExtras = { unlockAt: null, mood: null, timeline: [], lookingForward: "" };
 
 export function emptyReactionCounts(): ReactionCounts {
   return { heart: 0, clap: 0, laugh: 0 };

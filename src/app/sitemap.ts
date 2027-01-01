@@ -5,7 +5,6 @@ import { themes } from "@/config/themes";
 const pages: { path: string; priority: number }[] = [
   { path: "/", priority: 1 },
   { path: "/occasions", priority: 0.8 },
-  { path: "/occasions/newyear", priority: 0.8 },
   { path: "/pricing", priority: 0.7 },
   { path: "/wrapped", priority: 0.6 },
   { path: "/about", priority: 0.4 },

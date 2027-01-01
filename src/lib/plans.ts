@@ -31,7 +31,20 @@ export type PlanFeature = {
   minPlan: PlanId;
 };
 
-export const basicThemeIds = ["midnight", "champagne", "letter"] as const;
+export const basicThemeIds = [
+  "midnight",
+  "champagne",
+  "letter",
+  "birthday-cake",
+  "anniversary-rings",
+  "thankyou-note",
+  "congrats-trophy",
+  "festival-diya",
+  "friendship-knot",
+  "love-heart",
+  "apology-olive",
+  "getwell-sunrise",
+] as const;
 
 export function expiryLabel(days: number) {
   if (days === 365) return "1 year";

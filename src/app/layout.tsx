@@ -50,7 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Preloader />
             <SiteEffects />
             <RibbonScroll />
-            <ThemeScope occasion="newyear" className="relative flex min-h-dvh flex-col overflow-x-clip">
+            <ThemeScope occasion="birthday" className="relative flex min-h-dvh flex-col overflow-x-clip">
               <nav className="sticky top-0 z-50 border-b border-fg/10 bg-bg/85 backdrop-blur-md">
                 <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2 sm:gap-4 sm:px-6 sm:py-3.5">
                   <BrandLink className="group flex min-h-11 shrink-0 items-center gap-2">
@@ -60,7 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <div className="flex items-center gap-1 text-sm font-medium sm:gap-4">
                     <Link href="/occasions" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-1.5 transition-colors hover:text-accent">Occasions</Link>
                     <Link href="/pricing" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-1.5 transition-colors hover:text-accent">Pricing</Link>
-                    <Link href="/occasions/newyear" className="hidden min-h-11 items-center whitespace-nowrap rounded-[0.7rem] border-2 border-fg bg-accent px-4 text-xs font-bold uppercase tracking-[0.12em] text-onaccent shadow-[2px_3px_0_rgb(27_26_23_/_0.9)] transition-transform hover:-translate-y-0.5 sm:inline-flex">
+                    <Link href="/occasions" className="hidden min-h-11 items-center whitespace-nowrap rounded-[0.7rem] border-2 border-fg bg-accent px-4 text-xs font-bold uppercase tracking-[0.12em] text-onaccent shadow-[2px_3px_0_rgb(27_26_23_/_0.9)] transition-transform hover:-translate-y-0.5 sm:inline-flex">
                       Make a gift
                     </Link>
                   </div>

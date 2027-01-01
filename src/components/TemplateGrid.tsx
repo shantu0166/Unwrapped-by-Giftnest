@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { templates } from "@/config/templates";
+import { OCCASION_IDS } from "@/config/occasions";
+import { templates, type Template } from "@/config/templates";
+import type { Occasion } from "@/config/themes";
 import { getPlan, planAllowsTheme, planForTheme } from "@/lib/plans";
 import CountUp from "./motion/CountUp";
 import Reveal from "./Reveal";
@@ -18,11 +20,16 @@ function LockBadge({ label }: { label: string }) {
   );
 }
 
-export default function TemplateGrid() {
+export default function TemplateGrid({ occasion, onePerOccasion = false }: { occasion?: Occasion; onePerOccasion?: boolean }) {
   const freePlan = getPlan("free");
+  const list: readonly Template[] = occasion
+    ? templates.filter((t) => t.occasion === occasion)
+    : onePerOccasion
+      ? OCCASION_IDS.map((id) => templates.find((t) => t.occasion === id)).filter((t): t is Template => Boolean(t))
+      : templates;
   return (
     <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:gap-x-7 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-16">
-      {templates.map((t, i) => {
+      {list.map((t, i) => {
         const locked = !freePlan || !planAllowsTheme(freePlan, t.id);
         return (
           <li key={t.id} className={`${i % 3 === 1 ? "lg:mt-12" : ""} ${i === 4 ? "lg:-mt-6" : ""}`}>

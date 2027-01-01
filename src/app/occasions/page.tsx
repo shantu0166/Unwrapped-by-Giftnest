@@ -6,11 +6,12 @@ import ThemeScope from "@/components/ThemeScope";
 import Tilt from "@/components/Tilt";
 import Words from "@/components/motion/Words";
 import { Section } from "@/components/ui/Card";
+import { OCCASION_IDS, type Occasion } from "@/config/occasions";
 import { absoluteUrl } from "@/config/site";
-import { themes, type Occasion } from "@/config/themes";
+import { themes } from "@/config/themes";
 
 const title = "Occasions";
-const description = "Hand-wrapped digital gifts for New Year, birthdays, anniversaries, Diwali and more. Pick an occasion and send a link.";
+const description = "Hand-wrapped digital gifts for birthdays, anniversaries, thank-yous, festivals, love and more. Pick an occasion and send a link.";
 
 export const metadata: Metadata = {
   title,
@@ -20,18 +21,17 @@ export const metadata: Metadata = {
 };
 
 const notes: Record<Occasion, string> = {
-  newyear: "Ribbons, wax seals and marigold for the first minute of the year.",
-  sankranti: "Paper kites and warm til laddoo colours.",
-  valentine: "Coral seals and a hand-cut heart or two.",
-  holi: "Confetti in every colour of a powder cloud.",
-  rakhi: "A hand-tied thread, folded into a card.",
-  diwali: "Marigold garlands and little clay lamps.",
-  birthday: "Wrapped paper, candles and a woven bow.",
-  anniversary: "A quiet letter in wax and gold.",
+  birthday: "Wrapped paper, candles and a handwritten wish.",
+  anniversary: "Warm gold, soft petals and a quiet letter.",
   thankyou: "A small note of thanks, wrapped in green and marigold.",
+  congratulations: "Gold stars and confetti for the big news.",
+  festival: "Marigold garlands, little lamps and bright kites.",
+  friendship: "Sunny paper, inside jokes and a hand-tied thread.",
+  love: "Coral seals and a hand-cut heart or two.",
+  apology: "A soft olive branch and an honest note.",
+  getwell: "Gentle greens, warm mornings and brighter days.",
+  newyear: "Ribbons, wax seals and marigold for a fresh start.",
 };
-
-const listed: Occasion[] = ["newyear", "sankranti", "valentine", "holi", "rakhi", "diwali", "birthday", "anniversary"];
 
 export default function Occasions() {
   return (
@@ -43,13 +43,13 @@ export default function Occasions() {
             <Words as="h1" text="Occasions, wrapped by hand." className="mt-5 text-5xl sm:text-6xl md:text-7xl" />
           </Reveal>
           <Reveal delay={120}>
-            <p className="max-w-md text-muted md:ml-auto md:text-right">Each occasion gets its own paper palette. New Year is live now — the rest are on the craft table.</p>
+            <p className="max-w-md text-muted md:ml-auto md:text-right">Each occasion gets its own paper palette and card designs — all ready to personalise and send.</p>
           </Reveal>
         </div>
       </Section>
       <Section className="!pt-8">
         <ul className="skew-target grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {listed.map((o, i) => (
+          {OCCASION_IDS.map((o, i) => (
             <li key={o} className={`${i % 3 === 1 ? "lg:mt-10" : ""} ${i % 2 ? "tilt-r" : "tilt-l"}`}>
               <Reveal variant="card" delay={i * 60}>
                 <Magnetic>

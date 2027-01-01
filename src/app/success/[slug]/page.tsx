@@ -43,7 +43,7 @@ export default async function Success({ params }: { params: Promise<{ slug: stri
                   <p className="mt-2 text-sm text-muted">When they open your gift, their reactions will show up here.</p>
                 )}
               </div>
-              <ButtonLink variant="outline" href="/occasions/newyear" className="mt-8">Make another gift</ButtonLink>
+              <ButtonLink variant="outline" href="/occasions" className="mt-8">Make another gift</ButtonLink>
             </div>
           </div>
         </Reveal>

@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "GiftNest – Gifts, unwrapped with love";
+export const alt = "GiftNest – Digital gifts for every occasion";
 
 export default function Image() {
   return new ImageResponse(
@@ -16,7 +16,7 @@ export default function Image() {
           <div style={{ position: "absolute", right: 76, top: -50, width: 76, height: 76, borderRadius: 999, border: "12px solid #FF4B3E", background: "#FBF7EF", display: "flex" }} />
         </div>
         <div style={{ display: "flex", flexDirection: "column", padding: "84px 80px", maxWidth: 760 }}>
-          <div style={{ display: "flex", fontSize: 24, letterSpacing: 5, textTransform: "uppercase", color: "#FF4B3E", fontWeight: 700 }}>HAND-WRAPPED DIGITAL GIFTS</div>
+          <div style={{ display: "flex", fontSize: 24, letterSpacing: 5, textTransform: "uppercase", color: "#FF4B3E", fontWeight: 700 }}>DIGITAL GIFTS FOR EVERY OCCASION</div>
           <div style={{ display: "flex", fontSize: 132, lineHeight: 0.95, letterSpacing: -4, marginTop: 28 }}>GiftNest</div>
           <div style={{ display: "flex", fontSize: 40, lineHeight: 1.2, marginTop: 26, color: "#6B6258" }}>Unwrapped with love</div>
         </div>

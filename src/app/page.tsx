@@ -1,7 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import Countdown from "@/components/Countdown";
 import CountUp from "@/components/motion/CountUp";
 import FloatingGiftBox from "@/components/motion/FloatingGiftBox";
 import GiftBox from "@/components/motion/GiftBox";
@@ -16,9 +15,8 @@ import { chime } from "@/components/chime";
 import { ButtonLink } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Card";
 import { contactEmail } from "@/config/site";
-import { templates } from "@/config/templates";
+import { defaultTemplateFor, templates } from "@/config/templates";
 import { basicThemeIds } from "@/lib/plans";
-import { NEW_YEAR_2027 } from "@/lib/time";
 
 const faqs = [
   ["Does the other person need an app?", "No. The gift opens in their phone's browser from a link."],
@@ -28,7 +26,7 @@ const faqs = [
 
 const perks = ["Free to start", "No app needed", "Opens in their browser"];
 
-const ribbonWords = ["Hand-wrapped digital gifts", "Six paper-craft cards", "Sent on WhatsApp", "Free to start", "No app needed", "Wrapped by GiftNest"];
+const ribbonWords = ["Hand-wrapped digital gifts", "Cards for every occasion", "Sent on WhatsApp", "Free to start", "No app needed", "Wrapped by GiftNest"];
 
 const HeroGift = dynamic(() => import("@/components/motion/HeroGift"), { ssr: false });
 const Plans = dynamic(() => import("@/components/Plans"));
@@ -59,7 +57,7 @@ export default function Page() {
           <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_.9fr] lg:gap-4">
             <div className="relative z-10">
               <Reveal>
-                <span className="stamp">New Year 2027 · paper-craft gifts</span>
+                <span className="stamp">For any moment · paper-craft gifts</span>
               </Reveal>
               <ProximityHeading
                 as="h1"
@@ -69,19 +67,12 @@ export default function Page() {
               />
               <Reveal delay={220}>
                 <p className="mb-0 mt-7 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">
-                  Hand-cut digital gifts for the new year. Pick a card, make it theirs and send it on WhatsApp. Free to start.
+                  Send a gift that feels personal, for any moment. Pick a card, make it theirs and send it on WhatsApp. Free to start.
                 </p>
               </Reveal>
 
-              <Reveal delay={300} className="mt-8">
-                <span className="block text-[10px] font-bold uppercase tracking-[0.24em] text-muted">Countdown to 2027</span>
-                <div className="mt-3">
-                  <Countdown target={NEW_YEAR_2027} title="Time left until New Year 2027 in India Standard Time" tickSound />
-                </div>
-              </Reveal>
-
               <Reveal delay={380} className="mt-9 flex flex-wrap items-center gap-3">
-                <ButtonLink href="/occasions/newyear" className="min-h-14 px-8 text-base">Make a gift</ButtonLink>
+                <ButtonLink href="/occasions" className="min-h-14 px-8 text-base">Make a gift</ButtonLink>
                 <ButtonLink variant="outline" href="#designs" className="min-h-14 px-7 text-base">Peek at the designs</ButtonLink>
               </Reveal>
 
@@ -97,8 +88,8 @@ export default function Page() {
               <Reveal delay={460} className="mt-8">
                 <dl className="flex flex-wrap gap-x-8 gap-y-4">
                   {[
-                    [6, "paper-craft cards"],
-                    [3, "simple plans"],
+                    [10, "occasions"],
+                    [templates.length, "paper-craft cards"],
                     [1, "link to send"],
                   ].map(([n, label]) => (
                     <div key={label} className="flex items-baseline gap-2">
@@ -125,8 +116,8 @@ export default function Page() {
                 </Parallax>
                 <div className="relative flex w-full justify-center">
                   <HeroGift className="w-full">
-                    <GiftBox occasion="newyear" onOpen={chime}>
-                      <div className="mx-auto w-56 sm:w-64"><TemplateArt t={templates[0]} /></div>
+                    <GiftBox occasion="birthday" onOpen={chime}>
+                      <div className="mx-auto w-56 sm:w-64"><TemplateArt t={defaultTemplateFor("birthday")} /></div>
                     </GiftBox>
                   </HeroGift>
                 </div>
@@ -172,16 +163,16 @@ export default function Page() {
       <Section id="designs" className="relative scroll-mt-24 !pt-16 md:!pt-24">
         <div className="grid items-end gap-6 md:grid-cols-[1.1fr_.9fr] md:gap-12">
           <Reveal variant="tape">
-            <span className="stamp">six designs</span>
-            <Words as="h2" text="Six paper-craft cards to unwrap." className="mt-5 text-4xl sm:text-5xl md:text-6xl" />
+            <span className="stamp">every occasion</span>
+            <Words as="h2" text="A paper-craft card for every moment." className="mt-5 text-4xl sm:text-5xl md:text-6xl" />
           </Reveal>
           <Reveal delay={120} className="md:pb-2">
-            <p className="max-w-md text-muted md:ml-auto md:text-right">Tap any card to preview it inside the gift box, then make it theirs.</p>
+            <p className="max-w-md text-muted md:ml-auto md:text-right">Birthdays, anniversaries, thank-yous and more — tap any card to preview it, then make it theirs.</p>
             <p className="mt-3 max-w-md font-display text-lg font-semibold md:ml-auto md:text-right">{basicThemeIds.length} free to start, all {templates.length} with Plus — coming soon.</p>
           </Reveal>
         </div>
         <div className="skew-target mt-10 md:mt-16">
-          <TemplateGrid />
+          <TemplateGrid onePerOccasion />
         </div>
       </Section>
 
@@ -239,7 +230,7 @@ export default function Page() {
             <span className="stamp stamp-light">ready when you are</span>
             <h2 className="mx-auto mt-5 max-w-2xl font-display text-4xl font-semibold sm:text-5xl md:text-6xl">Someone you know deserves a little parcel in their chat.</h2>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <ButtonLink variant="gold" href="/occasions/newyear">Make a gift</ButtonLink>
+              <ButtonLink variant="gold" href="/occasions">Make a gift</ButtonLink>
               <Link href="/pricing" className="inline-flex min-h-12 items-center justify-center rounded-[0.9rem] border-2 border-onaccent/70 px-7 text-sm font-semibold tracking-tight text-onaccent transition-colors hover:border-onaccent hover:bg-onaccent/10">See pricing</Link>
             </div>
           </div>

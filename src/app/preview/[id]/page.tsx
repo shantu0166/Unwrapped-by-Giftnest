@@ -36,10 +36,10 @@ export default async function Preview({ params }: { params: Promise<{ id: string
     <main className="relative overflow-x-clip">
       <span aria-hidden className="pointer-events-none absolute right-[-8rem] top-10 -z-10 size-[26rem] rounded-full border-[34px] border-soft/60" />
       <Section className="!py-10 md:!py-16">
-        <Link href="/occasions/newyear" className="inline-flex min-h-11 items-center text-xs font-bold uppercase tracking-[0.2em] text-muted transition-colors hover:text-accent">← All designs</Link>
+        <Link href={`/occasions/${t.occasion}`} className="inline-flex min-h-11 items-center text-xs font-bold uppercase tracking-[0.2em] text-muted transition-colors hover:text-accent">← All designs</Link>
         <div className="mt-8 grid items-center gap-10 md:grid-cols-[.92fr_1.08fr] md:gap-8">
           <Reveal className="relative z-10">
-            <span className="stamp">preview · 0{templates.indexOf(t) + 1}</span>
+            <span className="stamp">preview · {String(templates.indexOf(t) + 1).padStart(2, "0")}</span>
             <h1 className="mt-5 text-5xl sm:text-6xl md:text-7xl">{t.name}</h1>
             <p className="mt-4 max-w-sm text-lg leading-relaxed text-muted">{t.note}. Tap the box to untie the ribbon and see exactly what they&apos;ll get.</p>
             <p className="mt-4 max-w-sm text-sm text-muted">Nothing is sent yet — this is just the dry run.</p>
@@ -54,14 +54,14 @@ export default async function Preview({ params }: { params: Promise<{ id: string
               {lockedOnFree && unlockPlan && unlockPlan.comingSoon ? (
                 <>
                   <ButtonLink href="/pricing#waitlist">Join the {unlockPlan.name} waitlist</ButtonLink>
-                  <ButtonLink variant="outline" href="/occasions/newyear">See Free designs</ButtonLink>
+                  <ButtonLink variant="outline" href={`/occasions/${t.occasion}`}>See Free designs</ButtonLink>
                 </>
               ) : (
                 <>
                   <ButtonLink href={lockedOnFree && unlockPlan ? `/create/${t.id}?plan=${unlockPlan.id}` : `/create/${t.id}`}>
                     {lockedOnFree && unlockPlan ? `Unlock ${t.name} with ${unlockPlan.name}` : "Personalise this design"}
                   </ButtonLink>
-                  <ButtonLink variant="outline" href="/occasions/newyear">See other designs</ButtonLink>
+                  <ButtonLink variant="outline" href={`/occasions/${t.occasion}`}>See other designs</ButtonLink>
                 </>
               )}
             </div>
@@ -70,7 +70,7 @@ export default async function Preview({ params }: { params: Promise<{ id: string
             <span aria-hidden className="absolute inset-x-4 top-28 -z-10 h-[21rem] rotate-[4deg] rounded-paper bg-accent2/50 shadow-paper" />
             <span aria-hidden className="stamp absolute right-2 top-2 z-20 rotate-3">tap to unwrap</span>
             <div className="relative flex justify-center">
-              <GiftBox key={t.id} occasion="newyear">
+              <GiftBox key={t.id} occasion={t.occasion}>
                 <div className="mx-auto w-72 max-w-full"><TemplateArt t={t} /></div>
               </GiftBox>
             </div>

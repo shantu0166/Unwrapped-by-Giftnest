@@ -2,7 +2,12 @@ export function istInstant(year: number, month: number, day: number, hour = 0, m
   return new Date(Date.UTC(year, month - 1, day, hour - 5, minute - 30, second));
 }
 
-export const NEW_YEAR_2027 = istInstant(2027, 1, 1);
+export function newYearBannerActive(now: Date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", year: "numeric", month: "numeric" }).formatToParts(now);
+  const year = Number(parts.find((p) => p.type === "year")?.value ?? 0);
+  const month = Number(parts.find((p) => p.type === "month")?.value ?? 0);
+  return year === 2027 && month === 1;
+}
 
 export function parseEventInstant(value: string | number | Date) {
   if (value instanceof Date) return value.getTime();
